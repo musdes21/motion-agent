@@ -149,6 +149,7 @@
   App.closeTop = function () { if (App.closeMenu(true)) return true; if (dialogs.length) { dialogs[dialogs.length - 1](); return true; } return false; };
 
   // ------------------------------------------------------------------ toasts
+  App.dropUndo = function () { Array.prototype.forEach.call(document.querySelectorAll('#toasts .link'), function (b) { var n = b.parentNode; n.parentNode.removeChild(n); }); };
   App.toast = function (text, o) {
     o = o || {};
     var host = document.getElementById('toasts'), gone = false;
@@ -156,6 +157,8 @@
     var n = el('div.toast' + (o.kind ? '.' + o.kind : ''), { role: o.kind === 'error' ? 'alert' : 'status' },
       App.icon(o.kind === 'error' ? 'circle-alert' : o.kind === 'warn' ? 'triangle-alert' : 'circle-check'), el('span.toast-text', { text: text, dir: 'auto' }),
       o.action && el('button.link', { type: 'button', text: o.action, onclick: function () { close(); o.on(); } }), App.iconBtn('x', App.t('close'), close));
+    // "Undo" always means the last change, so an older message must not keep offering it.
+    if (o.action) App.dropUndo();
     while (host.children.length > 2) host.removeChild(host.firstChild);
     host.appendChild(n);
     var timer = setTimeout(close, o.kind === 'error' ? 9000 : 5000);

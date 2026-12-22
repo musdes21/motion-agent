@@ -185,7 +185,7 @@ test('quick tools call After Effects directly', async (p) => {
   await p.size(360, 760); await p.open('fast=1&lang=en'); await p.run(`App.go('tools');App.demoCalls.length=0`);
   await p.click('.anchor button'); await p.until(`App.demoCalls.some(function(c){return c[0]==='qt_anchor'&&c[1].x===0&&c[1].y===0})`);
   await p.click('.tool-row', 'Stagger'); await p.click('.tool-body .btn.primary'); await p.until(`App.demoCalls.some(function(c){return c[0]==='qt_stagger'&&c[1].frames===3})`);
-  assert.ok(await p.run('App.agent.undo.length>=2'));
+  assert.ok(await p.run('App.agent.undo.length>=2')); assert.strictEqual(await p.run(`document.querySelectorAll('#toasts .link').length`), 1, 'one undo offer, for the last change');
 });
 
 test('lost connection is shown and nothing pretends to work', async (p) => {

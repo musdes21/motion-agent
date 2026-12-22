@@ -47,7 +47,7 @@
     enginePill.setAttribute('data-tip', text); enginePill.setAttribute('aria-label', t('engine') + ': ' + (App.settings.engine === 'codex' ? 'Codex' : 'Claude Code') + '. ' + text);
   }
   function paintUndo() { if (undoBtn) undoBtn.disabled = !!A.run || !A.undo.length; }
-  App.on('run', function () { paintEngine(); paintUndo(); }); App.on('undo', paintUndo); App.on('engine', paintEngine); App.on('link', paintEngine);
+  App.on('run', function () { paintEngine(); paintUndo(); if (A.run) App.dropUndo(); }); App.on('undo', paintUndo); App.on('engine', paintEngine); App.on('link', paintEngine);
   App.useEngine = function (n) { if (A.run) { App.toast(t('engineBusy'), { kind: 'warn' }); return; } App.settings.engine = n; App.saveSettings(); if (!App.engineState[n]) App.checkEngine(n); App.emit('engine'); };
   function engineMenu() {
     App.menu(enginePill, [{ head: t('engine') }].concat([['claude', 'Claude Code', 'engineClaudeNote'], ['codex', 'Codex', 'engineCodexNote']].map(function (e) { return { label: e[1], note: t(e[2]), checked: App.settings.engine === e[0], disabled: !!A.run, on: function () { App.useEngine(e[0]); } }; }), ['-', { label: t('engineState'), icon: 'activity', on: function () { App.openSettings('engines'); } }]));
