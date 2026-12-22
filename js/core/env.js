@@ -52,7 +52,7 @@
   var req = window.require, path = req('path');
   var ext = decodeURIComponent(window.__adobe_cep__.getSystemPath('extension')).replace(/^file:\/\/\/([A-Za-z]:)/, '$1').replace(/^file:\/\//, '');
   var load_ = function (name) { return req(path.join(ext, 'node', name)); };
-  var N = App.node = { ext: ext, path: path, fs: req('fs'), os: req('os'), Buffer: req('buffer').Buffer };
+  var N = App.node = { ext: ext, path: path, fs: req('fs'), os: req('os'), Buffer: req('buffer').Buffer, makeDir: req(path.join(ext, 'node', 'compat.js')).makeDir };
   N.product = JSON.parse(N.fs.readFileSync(path.join(ext, 'config', 'product.json'), 'utf8'));
   N.tools = load_('tools.js');
   N.media = load_('media.js');

@@ -84,9 +84,9 @@ test('logs hide keys, tokens, mail addresses and the home folder', (t) => {
 
 const DAY = 86400000;
 function licenseKit(t, over) {
-  const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const url = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const sign = (p, key) => { const body = url(Buffer.from(JSON.stringify(p))); return body + '.' + url(crypto.sign(null, Buffer.from(body), key || privateKey)); };
+  const sign = (p, key) => { const body = url(Buffer.from(JSON.stringify(p))); return body + '.' + url(crypto.sign('sha256', Buffer.from(body), key || privateKey)); };
   const kit = { clock: 1000 * DAY, online: true, revoked: false, seats: [], sign };
   const token = (device, plan, days) => sign({ v: 1, license: 'LIC-1234', plan, device, issued: kit.clock, refresh: kit.clock + 7 * DAY, expires: days ? kit.clock + days * DAY : null });
   const net = (fn) => async (b) => { if (!kit.online) throw new Error('offline'); return fn(b); };
@@ -129,14 +129,14 @@ test('license: trial and subscription end, copied or forged tokens and a rewound
   const tok = k.store.read('license')[0].token;
   k.clock -= 5 * DAY; assert.equal(a.status().state, 'clock'); k.clock += 5 * DAY;
   k.clock += 15 * DAY; assert.equal(a.status().state, 'expired');
-  const b = createLicense({ config: { enabled: true, server: 'https://x', publicKey: crypto.generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }) }, store: k.store, provider: k.provider, now: () => k.clock - 15 * DAY, device: 'dev1' });
+  const b = createLicense({ config: { enabled: true, server: 'https://x', publicKey: crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({ type: 'spki', format: 'pem' }) }, store: k.store, provider: k.provider, now: () => k.clock - 15 * DAY, device: 'dev1' });
   assert.equal(b.status().state, 'none', 'signed by another key');
   k.store.write('license', [{ token: tok.replace(/^./, (c) => (c === 'e' ? 'f' : 'e')) }]); assert.equal(a.status().state, 'none', 'edited');
 });
 test('updates: only a signed, newer version is offered', async () => {
-  const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
   const pem = publicKey.export({ type: 'spki', format: 'pem' });
-  const pack = (p) => { const payload = JSON.stringify(p); return JSON.stringify({ payload, signature: crypto.sign(null, Buffer.from(payload), privateKey).toString('base64') }); };
+  const pack = (p) => { const payload = JSON.stringify(p); return JSON.stringify({ payload, signature: crypto.sign('sha256', Buffer.from(payload), privateKey).toString('base64') }); };
   const cfg = { manifest: 'https://x/m.json', publicKey: pem }, rel = { version: '1.1.0', url: 'https://x/f.zxp', sha256: 'a'.repeat(64) };
   assert.equal((await updater.check(cfg, '1.0.0', async () => pack(rel))).state, 'available');
   assert.equal((await updater.check(cfg, '1.1.0', async () => pack(rel))).state, 'current');

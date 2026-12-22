@@ -30,7 +30,7 @@ xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true
 OLD="$ROOT/MotionAgent"; if [ ! -L "$OLD" ] && ours "$OLD"; then rm -rf "$OLD"; fi
 touch "$DATA/debug-mode-set"
 if [ "$SIGNED" = 0 ]; then
-  for V in 10 11 12; do
+  for V in 9 10 11 12; do
     if [ "$(defaults read "com.adobe.CSXS.$V" PlayerDebugMode 2>/dev/null || true)" != 1 ]; then
       defaults write "com.adobe.CSXS.$V" PlayerDebugMode 1
       grep -qx "$V" "$DATA/debug-mode-set" || echo "$V" >> "$DATA/debug-mode-set"

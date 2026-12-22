@@ -14,7 +14,7 @@ if [ -e "$DEST" ]; then
   rm -rf "$DEST"
 fi
 if [ -f "$DATA/debug-mode-set" ]; then
-  while read -r V; do case "$V" in 1[0-9]) defaults delete "com.adobe.CSXS.$V" PlayerDebugMode 2>/dev/null || true;; esac; done < "$DATA/debug-mode-set"
+  while read -r V; do case "$V" in 9|1[0-9]) defaults delete "com.adobe.CSXS.$V" PlayerDebugMode 2>/dev/null || true;; esac; done < "$DATA/debug-mode-set"
   rm -f "$DATA/debug-mode-set"
 fi
 if [ "$REMOVE" = y ] || [ "$REMOVE" = Y ]; then

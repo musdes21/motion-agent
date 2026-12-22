@@ -1,5 +1,5 @@
 /* Motion Agent: starts the panel, draws the frame around the views, and keeps the link to After Effects alive.
-   The code is written for Chromium 74 / Node 12 (After Effects 2021): no optional chaining, no nullish coalescing. */
+   The code is written for Chromium 61 / Node 8 (After Effects 2020): no optional chaining, no nullish coalescing. */
 (function (App) {
   'use strict';
   var el = App.el, t = App.t, icon = App.icon, A = App.agent, N, root = document.getElementById('app'), main, nav, enginePill, undoBtn, current = 'assistant';

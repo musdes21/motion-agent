@@ -1,5 +1,5 @@
 /* Motion Agent: licensing, kept apart from the product. The panel only asks status(); the rules live here and the
-   authority is a server that signs short-lived tokens with an Ed25519 private key this package never contains.
+   authority is a server that signs short-lived tokens with an ECDSA P-256 private key this package never contains.
 
    It is OFF until config/product.json names a server and its public key. While off, status().state is "off" and
    nothing is locked. See docs/LICENSING.md for the server contract.
@@ -9,6 +9,7 @@
 'use strict';
 const crypto = require('crypto');
 const os = require('os');
+const { verified } = require('../compat.js');
 const { httpProvider } = require('./provider-http.js');
 
 const DAY = 24 * 3600 * 1000;
@@ -20,7 +21,7 @@ function readToken(token, publicKey, device) {
   if (!m) return null;
   let p;
   try {
-    if (!crypto.verify(null, Buffer.from(m[1]), publicKey, b64(m[2]))) return null;
+    if (!verified(m[1], publicKey, b64(m[2]))) return null;
     p = JSON.parse(b64(m[1]).toString('utf8'));
   } catch (e) { return null; }
   if (!p || p.v !== 1 || p.device !== device || ['trial', 'subscription', 'lifetime'].indexOf(p.plan) < 0) return null;

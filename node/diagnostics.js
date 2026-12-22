@@ -4,6 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { makeDir } = require('./compat.js');
 const { findClaude, launch, cliEnv, workDir } = require('./engine-claude.js');
 const { findCodex } = require('./engine-codex.js');
 
@@ -56,7 +57,7 @@ function createLog(dir) {
     file,
     add(where, message) {
       try {
-        fs.mkdirSync(dir, { recursive: true });
+        makeDir(dir);
         try { if (fs.statSync(file).size > 256 * 1024) fs.renameSync(file, file + '.old'); } catch (e) { /* first entry */ }
         fs.appendFileSync(file, new Date().toISOString() + ' [' + where + '] ' + redact(message).replace(/\s*\n\s*/g, ' | ').slice(0, 1000) + '\n', { mode: 0o600 });
       } catch (e) { /* logging must never break the panel */ }

@@ -1,74 +1,61 @@
 # Motion Agent
 
-لوحة ذكاء اصطناعي داخل After Effects تعمل مع Codex أو Claude Code. اكتب طلبك ليبني الوكيل التراكيب والطبقات والنصوص العربية والحركة والمؤثرات والكاميرات داخل مشروعك المفتوح.
+An assistant panel for Adobe After Effects. Describe a motion in Arabic or English, and it builds it in your open project with ordinary layers and keyframes that you can edit. It runs on your own **Claude Code** or **Codex** installation and account.
 
-## المتطلبات
-- After Effects 2021 أو أحدث (يعمل على Windows و Mac).
-- اختر محركًا واحدًا من الإعدادات. يكفي تسجيل الدخول إلى المحرك الذي ستستخدمه.
-- **Codex** يعمل بحساب ChatGPT. تحقّق بالأمر `codex login status`، ولتسجيل الدخول استخدم `codex login`. على Windows تبحث اللوحة عن نسخة تطبيق Codex تلقائيًا، ويمكن تحديد مسار الملف التنفيذي يدويًا.
-- **Claude Code** يعمل بحساب Claude. استخدم `claude auth login` لتسجيل الدخول أو زر تجديد الدخول في اللوحة عند انتهاء الجلسة.
+**العربية:** لوحة داخل After Effects تبني الموشن من وصفك، بالعربية أو الإنجليزية، بطبقات وإطارات مفتاحية قابلة للتعديل. تعمل بحسابك أنت في Claude Code أو Codex. [دليل المستخدم بالعربية](USER_GUIDE.md#دليل-المستخدم)
 
-## التثبيت
-- Windows: افتح PowerShell داخل مجلد المشروع وشغّل:
-  ```
-  powershell -ExecutionPolicy Bypass -File install\install-win.ps1
-  ```
-- Mac:
-  ```
-  bash install/install-mac.sh
-  ```
-ثم أعد تشغيل After Effects وافتح: Window > Extensions > Motion Agent.
-
-> المثبّت يفعّل إعداد `PlayerDebugMode` الذي تحتاجه Adobe لتشغيل اللوحات غير الموقّعة.
-
-## الاستخدام
-- **Agent**: يبني ويعدّل في المشروع. كل خطوة تظهر كبطاقة مرقّمة فيها اسم الأداة وبياناتها.
-- **محادثة**: يقرأ المشروع ويجيب فقط، ولا يغيّر شيئاً.
-- أي سكربت حرّ يطلب موافقتك قبل التشغيل، وكذلك حفظ المشروع فوق ملف آخر.
-- كل خطوة لها خطوة تراجع خاصة بها: Ctrl/Cmd+Z يرجع خطوة واحدة.
-- زر الإرسال يتحول إلى زر إيقاف أثناء العمل.
-- يرى Claude النتيجة بنفسه (يصوّر إطاراً من التركيب) ويصلح ما يحتاج.
-
-## الميزات الإضافية
-- **المهارات:** وصفات موشن جاهزة في مجلد `skills` (عنوان حركي، شريط اسم سفلي، مزامنة الإيقاع، إعادة بناء من فيديو مرجعي). تضيف مهاراتك بملفات `.md` في `Documents\Motion Agent\skills`، ومهاراتك تتقدّم على الجاهزة.
-- **علامات الإيقاع:** يحلل ملف الموسيقى ويطلع السرعة (BPM)، ويحط علامة على كل ضربة في طبقة الموسيقى. يحتاج ffmpeg.
-- **الفيديو المرجعي:** يقطّع الفيديو صوراً ويحدد أماكن القطع، و Claude يشوفها ويبني نفس أسلوب الحركة بمحتواك. يحتاج ffmpeg.
-- **الصوت:** زر المايك يسجّل كلامك ويحوله نص على جهازك. يحتاج whisper.cpp وملف نموذج (مثل `ggml-large-v3-turbo-q5_0.bin`). إذا حطيتهم في `Documents\Motion Agent\whisper` تلقاهم اللوحة بنفسها، وإلا حدد مساراتهم في الإعدادات.
-- **الصور والتصاميم:** زر المشبك، أو الصق صورة (Ctrl+V)، أو اسحبها للخانة. Claude يشوف التصميم ويحوله موشن، ويقدر يستورد الملف الأصلي للمشروع.
-- **زر التراجع:** في أعلى اللوحة، يرجع آخر خطوة سواها الوكيل، وتنعلّم البطاقة "تم التراجع".
-- **المحرك** يظهر اسمه بجانب حالة الاتصال. تحفظ اللوحة اختيارك ولكل محرك محادثته.
-- في وضع Agent تمرّ أوامر Codex عبر أدوات اللوحة المحلية. تطلب اللوحة تأكيدًا قبل تشغيل سكربت حر أو حفظ المشروع أو حذف طبقات. وضع محادثة للقراءة فقط. يقتصر ضبط Codex على عملية الإرسال الحالية، ولا يغيّر ملف إعدادات حسابك.
-- **مفتاح API:** اختياري. إذا حطيت مفتاح Anthropic في الإعدادات، يُحسب الاستخدام على المفتاح بدل خطة Claude.
-
-تثبيت ffmpeg على Windows:
-```
-winget install ffmpeg
-```
-
-## بنية المشروع
-| المسار | الوظيفة |
+| | |
 |---|---|
-| `CSXS/manifest.xml` | تعريف اللوحة لـ After Effects |
-| `index.html`, `css/`, `js/main.js` | واجهة المحادثة (عربي/إنجليزي) والتنسيق بين الأجزاء |
-| `jsx/host.jsx` | مكتبة الأدوات داخل After Effects (37 أداة، ES3) |
-| `node/tools.js` | وصف الأدوات لـ Claude |
-| `node/bridge.js` | خادم MCP محلي داخل اللوحة (127.0.0.1 برمز سري) |
-| `node/engine-claude.js` | تشغيل Claude Code وقراءة خطواته |
-| `node/engine-codex.js` | تشغيل Codex كمحرك ثاني |
-| `node/media.js` | الإيقاع والفيديو المرجعي والصوت والمهارات |
-| `skills/` | وصفات الموشن الجاهزة |
-| `prompts/system.md` | تعليمات الوكيل وقواعد جودة الموشن |
-| `test/smoke-bridge.js` | اختبار الجسر و Claude بدون After Effects |
+| ![The assistant](marketing/screenshots/en-agent.png) | ![المساعد](marketing/screenshots/ar-plan.png) |
 
-## الاختبارات
+> Version 1.0.0 is a **beta**. The packages are not signed yet, and the product is not ready for sale. What is missing is listed in [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md).
 
-شغّل الاختبارات المحلية باستخدام Node.js من جذر المستودع. تحتاج اختبارات الإيقاع إلى ffmpeg، وتُتخطّى إذا لم يكن مثبّتًا.
+## What it does
 
-```sh
-node --test test/beats.js test/renderer.js test/claude-auth.js test/codex.js
+- **Assistant** with three modes. Chat only reads. Plan writes a plan you edit and approve. Agent builds.
+- **Scope** you choose: the entire project, the current composition or the selected layers. After Effects tools refuse anything outside it.
+- **Undo the whole request** in one click. It refuses when you have edited the project since, so your own work is never undone.
+- **Before and after** frames, rendered by After Effects.
+- **Motion library**: 39 motions with live previews and settings. Works without an AI engine.
+- **Quick tools**: align, distribute, fit, anchor, easing, stagger, sequence, overshoot, bounce, loop, wiggle, nulls, rename and more. Works without an AI engine.
+- **Arabic**: right-to-left interface, joined letters kept intact, line and word animation made for Arabic.
+
+## Requirements
+
+- After Effects 2020 (17.0) to 2026. **Tested on After Effects 2026 on Windows 11 only.**
+- For the assistant: Claude Code or Codex, installed and signed in with your own account.
+- Optional: FFmpeg (beat detection, reference videos) and whisper.cpp (dictation).
+
+## Install
+
+See [INSTALLATION.md](INSTALLATION.md). In short: extract the zip, open `Install.cmd` (Windows) or `Install.command` (macOS), restart After Effects, then open **Window > Extensions > Motion Agent**.
+
+## Development
+
+```
+npm install --ignore-scripts     # acorn, used by the tests only
+npm test                         # unit, host and installer tests
+npm run test:ui                  # the interface in headless Edge or Chrome
+npm run build                    # packages in release/
 ```
 
-يمكن أيضًا اختبار الجسر مع محاكاة لبرنامج After Effects. يستخدم الأمر التالي حساب Claude المسجّل على الجهاز ويُحتسب من رصيد الاستخدام.
-```
-node test/smoke-bridge.js haiku agent
-```
+Open `index.html` in a browser for a demo without After Effects. `scripts/dev-link.ps1` links the checkout into After Effects. Tests against a real After Effects are in `test/live/`; run them only in an empty, unsaved project.
+
+`test/manual/smoke-bridge.js` sends a real request on your account. It does nothing unless `MA_ALLOW_PAID=1` is set.
+
+## Documents
+
+| For users | For the project |
+|---|---|
+| [User guide](USER_GUIDE.md) (العربية, English) | [Architecture](docs/ARCHITECTURE.md) |
+| [Installation](INSTALLATION.md) | [Design system](docs/DESIGN_SYSTEM.md) |
+| [Troubleshooting](TROUBLESHOOTING.md) | [Test report](docs/TEST_REPORT.md) |
+| [Privacy](PRIVACY.md) | [Product audit](docs/PRODUCT_AUDIT.md) |
+| [Changelog](CHANGELOG.md) | [Licensing](docs/LICENSING.md) |
+| [Third-party licences](THIRD_PARTY_LICENSES.md) | [Commercial readiness](COMMERCIAL_READINESS.md), [release checklist](RELEASE_CHECKLIST.md), [status](DEVELOPMENT_STATUS.md) |
+
+## Licence
+
+The repository has no licence file. Without one, nobody else has permission to copy or sell the code. The owner has to decide this before release: see [COMMERCIAL_READINESS.md](COMMERCIAL_READINESS.md).
+
+Motion Agent is an independent product. It is not made or endorsed by Adobe, Anthropic or OpenAI.

@@ -1,4 +1,4 @@
-// Static checks: the code must run in After Effects 2021 (ExtendScript ES3, Chromium 74, Node 12) and the texts must be complete.
+// Static checks: the code must run in After Effects 2020 (ExtendScript ES3, Chromium 61, Node 8.6) and the texts must be complete.
 'use strict';
 const test = require('node:test'), assert = require('assert'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -14,12 +14,12 @@ test('host scripts are ES3, with every nested ternary in parentheses', { skip: !
   }
   assert.deepStrictEqual(bad, []);
 });
-test('panel and Node code avoid what Chromium 74 and Node 12 lack', { skip: !acorn && 'acorn is not installed' }, () => {
-  const bad = [], NO = /\.replaceAll\(|\.at\(|structuredClone|randomUUID|allSettled|\brmSync|require\(['"](node:|fs\/promises)|AbortController|globalThis|\.replaceChildren\(|\?\?=/;
-  for (const f of walk('js', '.js').concat(walk('node', '.js'))) { const src = read(f); try { acorn.parse(src, { ecmaVersion: 2019 }); } catch (e) { bad.push(f + ' ' + e.message); } src.split('\n').forEach((l, i) => { if (NO.test(l)) bad.push(f + ':' + (i + 1) + ' ' + l.trim().slice(0, 80)); }); }
+test('panel and Node code avoid what Chromium 61 and Node 8.6 lack', { skip: !acorn && 'acorn is not installed' }, () => {
+  const bad = [], NO = /\.replaceAll\(|\.at\(|structuredClone|randomUUID|allSettled|\brmSync|require\(['"](node:|fs\/promises)|AbortController|globalThis|\.replaceChildren\(|\?\?=|\.finally\(|\.flat(Map)?\(|fromEntries|matchAll\(|\.trim(Start|End)\(|queueMicrotask|ResizeObserver|toggleAttribute|navigator\.clipboard|recursive: true|withFileTypes|crypto\.(verify|sign)\(|writableEnded|new URL\(|dateStyle|RelativeTimeFormat|\(\?<|\\p\{/;
+  for (const f of walk('js', '.js').concat(walk('node', '.js'))) { const src = read(f); try { acorn.parse(src, { ecmaVersion: 2018 }); if (/\bfor await\b|async \*|async function\s*\*/.test(src)) bad.push(f + ' async iteration'); } catch (e) { bad.push(f + ' ' + e.message); } src.split('\n').forEach((l, i) => { if (NO.test(l)) bad.push(f + ':' + (i + 1) + ' ' + l.trim().slice(0, 80)); }); }
   assert.deepStrictEqual(bad, []);
 });
-test('the stylesheet avoids what Chromium 74 lacks', () => { const css = read('css/style.css').replace(/\/\*[\s\S]*?\*\//g, ''), bad = css.match(/[;{\s](gap|row-gap|column-gap|inset|aspect-ratio|accent-color|margin-inline|padding-inline|margin-block)\s*:|:is\(|:where\(|:has\(|:focus-visible|[\s:(](min|max|clamp)\(|color-mix|@layer|@container/g); assert.deepStrictEqual(bad, null); });
+test('the stylesheet avoids what Chromium 61 lacks', () => { const css = read('css/style.css').replace(/\/\*[\s\S]*?\*\//g, ''), bad = css.match(/[;{\s](gap|row-gap|column-gap|inset|aspect-ratio|accent-color|(margin|padding|border)-(inline|block)[a-z-]*|inset-[a-z-]+|overscroll-behavior|place-content)\s*:|:is\(|:where\(|:has\(|:focus-visible|[\s:(](min|max|clamp)\(|color-mix|@layer|@container|overflow-wrap: anywhere|conic-gradient|#[0-9a-fA-F]{8}\b/g); assert.deepStrictEqual(bad, null); });
 test('every text exists in Arabic and English', () => {
   const App = {}; global.window = { App, MAIcons: {} }; new Function('window', read('js/core/strings.js'))(global.window); const S = App.STRINGS, bad = Object.keys(S).filter((k) => !Array.isArray(S[k]) || !S[k][0] || !S[k][1]), used = new Set();
   for (const f of walk('js', '.js')) for (const m of read(f).matchAll(/(?:\bt|App\.t)\('([\w]+)'/g)) used.add(m[1]);
@@ -34,3 +34,7 @@ test('messages a user can meet are translated', () => {
 test('icons used exist', () => { const w = {}; new Function('window', read('js/core/icons.js'))(w); const bad = []; for (const f of walk('js/ui', '.js').concat('js/main.js')) for (const m of read(f).matchAll(/(?:icon|iconBtn)\('([a-z0-9-]+)'|icon: '([a-z0-9-]+)'/g)) if (!w.MAIcons[m[1] || m[2]]) bad.push(f + ' ' + (m[1] || m[2])); assert.deepStrictEqual(bad, []); });
 test('one version everywhere', () => { const v = JSON.parse(read('package.json')).version; assert.strictEqual(JSON.parse(read('config/product.json')).version, v); assert.deepStrictEqual([...new Set(read('CSXS/manifest.xml').match(/Version="(\d+\.\d+\.\d+)"/g))], ['Version="' + v + '"']); });
 test('no secrets in the repository files', () => { const bad = []; for (const d of ['js', 'node', 'jsx', 'config', 'scripts', 'install']) for (const x of ['.js', '.json', '.jsx', '.ps1', '.sh', '.bat', '.command']) for (const f of walk(d, x)) if (/sk-ant-[\w-]{20,}|sk-[A-Za-z0-9]{32,}|BEGIN (RSA |EC )?PRIVATE KEY|ghp_\w{30,}/.test(read(f))) bad.push(f); assert.deepStrictEqual(bad, []); });
+test('the services work without what Node 8.6 lacks (known differences, not the real old Node)', () => {
+  const r = require('child_process').spawnSync(process.execPath, ['-r', path.join(__dirname, 'fake', 'old-node.js'), path.join(__dirname, 'services.js')], { encoding: 'utf8', env: Object.assign({}, process.env, { NODE_TEST_CONTEXT: '' }) });
+  assert.strictEqual(r.status, 0, (r.stdout + r.stderr).split('\n').filter((l) => /not ok|Error|needs Node|✖/.test(l)).slice(0, 12).join('\n'));
+});

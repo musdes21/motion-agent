@@ -20,7 +20,7 @@ test('Windows: install, upgrade, refuse a foreign folder, uninstall', { skip: pr
     q(`New-Item -Path '${reg}\\Adobe\\CSXS.11' -Force | Out-Null; Set-ItemProperty -Path '${reg}\\Adobe\\CSXS.11' -Name PlayerDebugMode -Value '1'`);
     let r = ps('install.ps1'); assert.strictEqual(r.status, 1, 'unsigned needs agreement'); assert.ok(!fs.existsSync(dest));
     r = ps('install.ps1', '-AllowUnsigned'); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.deepStrictEqual(list(dest).sort(), list(path.join(src, ID)).sort());
-    assert.strictEqual(q(`(Get-ItemProperty '${reg}\\Adobe\\CSXS.12').PlayerDebugMode`), '1'); assert.strictEqual(q(`(Get-ItemProperty '${reg}\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\MotionAgent').DisplayVersion`), version);
+    assert.strictEqual(q(`(Get-ItemProperty '${reg}\\Adobe\\CSXS.12').PlayerDebugMode`), '1'); assert.strictEqual(q(`(Get-ItemProperty '${reg}\\Adobe\\CSXS.9').PlayerDebugMode`), '1'); assert.strictEqual(q(`(Get-ItemProperty '${reg}\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\MotionAgent').DisplayVersion`), version);
     fs.writeFileSync(path.join(dest, 'old-file.txt'), 'x'); r = ps('install.ps1', '-AllowUnsigned'); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.ok(!fs.existsSync(path.join(dest, 'old-file.txt'))); assert.deepStrictEqual(fs.readdirSync(target), [ID], 'no backup is left');
     fs.mkdirSync(path.join(data, 'conversations'), { recursive: true }); fs.writeFileSync(path.join(data, 'conversations', 'a.json'), '{}'); fs.writeFileSync(path.join(data, 'mine.txt'), 'keep');
     r = ps('uninstall.ps1'); assert.strictEqual(r.status, 0, r.stdout + r.stderr); assert.ok(!fs.existsSync(dest)); assert.ok(fs.existsSync(path.join(data, 'conversations', 'a.json')), 'chats stay');

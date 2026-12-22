@@ -2,7 +2,7 @@
    Claude Code connects to it as an "http" MCP server and calls the After Effects tools through it.
    It listens on 127.0.0.1 only, on a random port, behind a random token in the URL, and refuses requests
    that a web page could make (wrong Host, or any Origin).
-   Plain Node (no dependencies) so it also runs on the old Node inside After Effects 2021. */
+   Plain Node (no dependencies) so it also runs on the old Node inside After Effects 2020. */
 'use strict';
 
 const http = require('http');

@@ -1,5 +1,7 @@
 // Drives headless Edge or Chrome over the DevTools protocol, with no dependency. Used by the UI tests and scripts/screenshots.
 'use strict';
+// Scripts that Chromium 61 (After Effects 2020) does not have are taken away, so that using one fails here too.
+const OLD = 'delete Promise.prototype.finally;delete Promise.allSettled;delete Object.fromEntries;["flat","flatMap","at"].forEach(function(k){delete Array.prototype[k]});["matchAll","trimStart","trimEnd","replaceAll","at"].forEach(function(k){delete String.prototype[k]});["ResizeObserver","queueMicrotask","AbortController","structuredClone","globalThis"].forEach(function(k){delete window[k]});delete Element.prototype.toggleAttribute;delete Element.prototype.replaceChildren;';
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -32,7 +34,7 @@ async function launch() {
   };
   const send = (method, params) => new Promise((ok, no) => { wait.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params: params || {} })); });
   await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.module={exports:{}};window.exports=window.module.exports;' });   // as in a CEP page
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.module={exports:{}};window.exports=window.module.exports;' + OLD });   // as in a CEP page
   const page = {
     errors, send, sleep,
     size: (width, height, scale) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale || 1, mobile: false }),
@@ -61,3 +63,4 @@ async function launch() {
   return page;
 }
 module.exports = { launch };
+

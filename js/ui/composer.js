@@ -191,7 +191,7 @@
     var N = App.node;
     if (!N.fs) return name;
     var dir = N.path.join(N.os.tmpdir(), 'motion-agent', 'attachments'), ext = (/^data:image\/(\w+)/.exec(url) || [0, 'png'])[1].replace('jpeg', 'jpg');
-    N.fs.mkdirSync(dir, { recursive: true });
+    N.makeDir(dir);
     var file = N.path.join(dir, Date.now() + '-' + String(name).replace(/\.\w+$/, '').replace(/[^\w.\-]+/g, '_').slice(0, 60) + '.' + ext);
     N.fs.writeFileSync(file, N.Buffer.from(url.split(',')[1], 'base64'));
     return file;
@@ -246,7 +246,7 @@
   App.saveBlob = function (blob) {
     return new Promise(function (ok, no) {
       var r = new FileReader(), N = App.node;
-      r.onload = function () { var dir = N.path.join(N.os.tmpdir(), 'motion-agent'), f = N.path.join(dir, 'voice-' + Date.now() + '.webm'); N.fs.mkdirSync(dir, { recursive: true }); N.fs.writeFileSync(f, N.Buffer.from(new Uint8Array(r.result))); ok(f); };
+      r.onload = function () { var dir = N.path.join(N.os.tmpdir(), 'motion-agent'), f = N.path.join(dir, 'voice-' + Date.now() + '.webm'); N.makeDir(dir); N.fs.writeFileSync(f, N.Buffer.from(new Uint8Array(r.result))); ok(f); };
       r.onerror = function () { no(new Error(t('micFail'))); };
       r.readAsArrayBuffer(blob);
     });

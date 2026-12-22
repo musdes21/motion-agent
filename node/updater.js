@@ -1,9 +1,9 @@
 /* Motion Agent: tells the user about a newer version. It only checks when asked (or when the user turned the
    automatic check on), trusts only a manifest signed with our key, and never downloads or runs anything itself.
-   Manifest: { payload: "<json string>", signature: "<base64 Ed25519>" }, payload = { version, url, sha256, notes, minAE } */
+   Manifest: { payload: "<json string>", signature: "<base64 ECDSA P-256>" }, payload = { version, url, sha256, notes, minAE } */
 'use strict';
 const https = require('https');
-const crypto = require('crypto');
+const { verified } = require('./compat.js');
 
 function compare(a, b) {
   const p = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)(?:-([\w.]+))?$/.exec(v); if (!m) throw new Error('Bad version: ' + v); return m; };
@@ -29,7 +29,7 @@ function get(url) {
 }
 function readManifest(text, publicKey) {
   const m = JSON.parse(text);
-  if (!crypto.verify(null, Buffer.from(String(m.payload)), publicKey, Buffer.from(String(m.signature), 'base64'))) throw new Error('The update information could not be verified.');
+  if (!verified(m.payload, publicKey, Buffer.from(String(m.signature), 'base64'))) throw new Error('The update information could not be verified.');
   const p = JSON.parse(m.payload);
   if (!/^https:\/\//.test(p.url || '') || !/^[a-f0-9]{64}$/.test(p.sha256 || '')) throw new Error('The update information is incomplete.');
   return p;

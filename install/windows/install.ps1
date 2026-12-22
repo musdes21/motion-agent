@@ -43,7 +43,7 @@ try {
     $stateFile = Join-Path $DataRoot 'install.json'; $changed = @()
     if (Test-Path -LiteralPath $stateFile) { try { $changed = @((Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json).debugModeSet) } catch { $changed = @() } }
     if (-not $signed) {
-        foreach ($v in 10..12) {
+        foreach ($v in 9..12) {
             $key = "$RegistryRoot\Adobe\CSXS.$v"
             if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
             if ((Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).PlayerDebugMode -ne '1') { Set-ItemProperty -Path $key -Name PlayerDebugMode -Value '1' -Type String; $changed += $v }

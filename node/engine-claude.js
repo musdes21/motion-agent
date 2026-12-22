@@ -10,6 +10,7 @@ const { EventEmitter } = require('events');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { makeDir } = require('./compat.js');
 
 const IS_WIN = process.platform === 'win32';
 
@@ -44,7 +45,7 @@ function quoteWin(a) {
 
 function workDir() {
   const dir = path.join(os.tmpdir(), 'motion-agent');
-  try { fs.mkdirSync(path.join(dir, 'session'), { recursive: true, mode: 0o700 }); } catch (e) { /* exists */ }
+  try { makeDir(path.join(dir, 'session'), 0o700); } catch (e) { /* exists */ }
   return dir;
 }
 
@@ -93,7 +94,7 @@ class ClaudeEngine extends EventEmitter {
     const exe = findClaude(this.opts.claudePath);
     if (!exe || this.running || this.opts.apiKey) return Promise.reject(new Error('Sign-in unavailable.'));
     this.loginPending = authCommand(exe, 'login').then(() => authCommand(exe, 'status'))
-      .finally(() => { this.loginPending = null; });
+      .then((r) => { this.loginPending = null; return r; }, (e) => { this.loginPending = null; throw e; });
     return this.loginPending;
   }
 
