@@ -5,7 +5,7 @@
     so the user can take back the agent's work one step at a time with Ctrl/Cmd+Z. */
 
 var MA = (function () {
-  var VERSION = '0.1.0';
+  var VERSION = '1.0.0';
   var T = {};          // tools
   var lastCompId = null;
 
@@ -241,7 +241,7 @@ var MA = (function () {
     if (v === null || v === undefined) return null;
     if (typeof TextDocument !== 'undefined' && v instanceof TextDocument) {
       var td = { text: v.text };
-      try { td.font = v.font; td.fontSize = round(v.fontSize); td.justification = justName(v.justification); } catch (e) {}
+      try { td.font = v.font; td.fontSize = round(v.fontSize); td.justification = isRTL(v) ? swapSide(justName(v.justification)) : justName(v.justification); } catch (e) {}
       try { if (v.applyFill) td.color = roundVal(v.fillColor); } catch (e2) {}
       try { if (v.applyStroke) { td.strokeColor = roundVal(v.strokeColor); td.strokeWidth = v.strokeWidth; } } catch (e3) {}
       try { td.tracking = v.tracking; if (!v.autoLeading) td.leading = v.leading; } catch (e4) {}
@@ -306,6 +306,14 @@ var MA = (function () {
     if (j === ParagraphJustification.LEFT_JUSTIFY) return 'left';
     return 'full';
   }
+  // In a right-to-left paragraph After Effects reads left/right as start/end, so the sides swap.
+  function isRTL(td) { try { return typeof ParagraphDirection !== 'undefined' && td.direction === ParagraphDirection.DIRECTION_RIGHT_TO_LEFT; } catch (e) { return false; } }
+  function swapSide(j) { return { left: 'right', right: 'left' }[j] || j; }
+  /** Align by what the viewer sees, whatever the paragraph direction. */
+  function align(td, side, arabic) {
+    if (arabic) setRTL(td, []);
+    td.justification = justify(isRTL(td) ? swapSide(side) : side);
+  }
   function setRTL(td, warn) {
     try {
       if (typeof ParagraphDirection !== 'undefined' && ParagraphDirection.DIRECTION_RIGHT_TO_LEFT !== undefined) {
@@ -328,14 +336,15 @@ var MA = (function () {
     if (has(a, 'color')) tryset('color', function () { td.applyFill = true; td.fillColor = color(a.color); });
     if (has(a, 'strokeColor')) tryset('strokeColor', function () { td.applyStroke = true; td.strokeColor = color(a.strokeColor); });
     if (has(a, 'strokeWidth')) tryset('strokeWidth', function () { td.applyStroke = a.strokeWidth > 0; td.strokeWidth = a.strokeWidth; td.strokeOverFill = false; });
-    if (has(a, 'justification')) tryset('justification', function () { td.justification = justify(a.justification); });
     if (has(a, 'tracking')) tryset('tracking', function () { td.tracking = a.tracking; });
     if (has(a, 'leading')) tryset('leading', function () { td.autoLeading = false; td.leading = a.leading; });
     if (has(a, 'allCaps')) tryset('allCaps', function () { td.allCaps = !!a.allCaps; });
     if (has(a, 'fauxBold')) tryset('fauxBold', function () { td.fauxBold = !!a.fauxBold; });
     if (has(a, 'fauxItalic')) tryset('fauxItalic', function () { td.fauxItalic = !!a.fauxItalic; });
     var rtl = has(a, 'direction') ? a.direction === 'rtl' : hasArabic(td.text);
+    var side = has(a, 'justification') ? a.justification : null;
     if (rtl) setRTL(td, warn);
+    if (side) tryset('justification', function () { td.justification = justify(isRTL(td) ? swapSide(side) : side); });
   }
   function checkFont(prop, wanted, warn) {
     if (!wanted) return;
@@ -381,6 +390,7 @@ var MA = (function () {
     return { id: c.id, name: c.name, width: c.width, height: c.height, duration: round(c.duration), frameRate: round(c.frameRate), pixelAspect: c.pixelAspect };
   }
   function layerOut(layer, comp, warn) {
+    track(layer);
     var o = { comp: comp.name, layer: layer.index, name: layer.name, type: layerType(layer) };
     if (warn && warn.length) o.warnings = warn;
     return o;
@@ -627,6 +637,7 @@ var MA = (function () {
     if (has(a, 'motionBlur')) c.motionBlur = !!a.motionBlur;
     if (a.open !== false) { try { c.openInViewer(); } catch (e) {} }
     lastCompId = c.id;
+    trackComp(c);
     return compOut(c);
   };
 
@@ -697,6 +708,7 @@ var MA = (function () {
       var o = footageOut(item);
       if (target) {
         var l = target.layers.add(item);
+        track(l);
         o.layer = l.index;
         o.comp = target.name;
       }
@@ -1126,8 +1138,9 @@ var MA = (function () {
     idx.sort(function (x, y) { return x - y; });
     var moveAll = idx.length > 1 ? true : (a.moveAllAttributes !== false);
     var nc = c.layers.precompose(idx, a.name || 'Precomp', moveAll);
+    trackComp(nc);
     var li = null;
-    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).source === nc) { li = i; break; }
+    for (i = 1; i <= c.numLayers; i++) if (c.layer(i).source === nc) { li = i; track(c.layer(i)); break; }
     return { newComp: compOut(nc), layerInParent: li, parentComp: c.name };
   };
 
@@ -1185,30 +1198,125 @@ var MA = (function () {
     return { value: readVal(r) };
   };
 
-  // ------------------------------------------------------------------ dispatcher
-  // Panel-only (not offered to Claude): Edit > Undo, to take back the agent's last step from the panel's button.
-  T.undo_last = function () {
-    app.executeCommand(16);
-    return { undone: true };
+  // ------------------------------------------------------------------ scope of a run
+  // The panel opens a run with the scope the user picked. While it is open, write tools called with
+  // its id may only touch what the scope allows, whatever the model asks for. The selection is captured
+  // once as layer references, so clicking elsewhere in After Effects during a run changes nothing.
+  var RUN = null;
+  function sameLayer(a, b) {
+    try { return a === b || (a.index === b.index && a.containingComp.id === b.containingComp.id); } catch (e) { return false; }
+  }
+  function track(layer) { if (RUN && RUN.active) RUN.layers.push(layer); }
+  function trackComp(c) { if (RUN && RUN.active) RUN.comps.push(c.id); }
+  function layerAllowed(l) {
+    if (RUN.scope !== 'selection' || (inList(RUN.comps, l.containingComp.id) && l.containingComp.id !== RUN.home)) return true;
+    for (var i = 0; i < RUN.layers.length; i++) if (sameLayer(RUN.layers[i], l)) return true;
+    return false;
+  }
+  T.begin_run = function (a) {
+    var c = app.project.activeItem, sel = [];
+    var scope = a.scope || 'project';
+    if (scope !== 'project' && !(c instanceof CompItem)) fail('Open a composition first, or set the scope to the entire project.');
+    if (c instanceof CompItem) sel = c.selectedLayers;
+    if (scope === 'selection' && !sel.length) fail('No layers are selected. Select layers, or change the scope.');
+    var refs = [];
+    for (var i = 0; i < sel.length; i++) refs.push(sel[i]);
+    RUN = { id: String(a.id), scope: scope, home: c instanceof CompItem ? c.id : null, comps: c instanceof CompItem ? [c.id] : [], layers: refs, active: false };
+    return { scope: scope, comp: c instanceof CompItem ? c.name : null, layers: refs.length };
   };
-  var READ = { undo_last: 1, get_project_info: 1, list_items: 1, get_comp: 1, get_layer: 1, get_property: 1, list_properties: 1, find_effects: 1, find_fonts: 1, render_frame: 1 };
+  // Layers a tool works on: the ones named, else the selection the run started with, else the current selection.
+  function targets(c, a, min) {
+    var out = [], i, src;
+    if (has(a, 'layers') && a.layers instanceof Array) for (i = 0; i < a.layers.length; i++) out.push(getLayer(c, a.layers[i]));
+    else if (has(a, 'layer')) out.push(getLayer(c, a.layer));
+    else {
+      src = RUN && RUN.active && RUN.home === c.id && RUN.layers.length ? RUN.layers : c.selectedLayers;
+      for (i = 0; i < src.length; i++) out.push(src[i]);
+    }
+    min = min || 1;
+    if (out.length < min) fail(min === 1 ? 'Select at least one layer first.' : 'Select at least ' + min + ' layers first.');
+    for (i = 0; i < out.length; i++) if (out[i].locked) fail('"' + out[i].name + '" is locked. Unlock it first.');
+    return out;
+  }
+  T.end_run = function () { RUN = null; return { ended: true }; };
 
-  function call(name, argsJson) {
-    var fn = T[name];
+  var FREE = { create_comp: 1, create_folder: 1, import_file: 1, save_project: 1 };
+  function enforce(name, a) {
+    if (!RUN || RUN.scope === 'project') return;
+    if (name === 'run_script') fail('Scripts are not available in this scope because their reach cannot be limited. Use the dedicated tools, or ask the user to set the scope to the entire project.');
+    var place = { selection: 'the selected layers', comp: 'the current composition' }[RUN.scope];
+    if (name === 'qt_organize') fail('Out of scope: organizing the project needs the scope to be the entire project.');
+    if (name === 'import_file') { if (!has(a, 'addToComp')) return; }
+    else if (FREE[name]) return;
+    var c = getComp(name === 'import_file' ? a.addToComp : a.comp);
+    if (!inList(RUN.comps, c.id)) fail('Out of scope: the user limited this request to ' + place + '. "' + c.name + '" cannot be changed.');
+    if (RUN.scope !== 'selection' || c.id !== RUN.home) return;
+    if (name === 'set_comp') {
+      for (var k in a) if (a.hasOwnProperty(k) && k !== 'comp' && k !== 'time') fail('Out of scope: composition settings cannot be changed while the scope is the selected layers.');
+      return;
+    }
+    if (name === 'add_marker' && !has(a, 'layer')) fail('Out of scope: add markers to a selected layer, not to the composition.');
+    var refs = has(a, 'layers') && a.layers instanceof Array ? a.layers : (has(a, 'layer') ? [a.layer] : []);
+    for (var i = 0; i < refs.length; i++) {
+      var l = getLayer(c, refs[i]);
+      if (!layerAllowed(l)) fail('Out of scope: "' + l.name + '" was not selected. The user limited this request to the selected layers.');
+    }
+  }
+
+  // ------------------------------------------------------------------ dispatcher
+  function revision() { try { return app.project.revision === undefined ? null : app.project.revision; } catch (e) { return null; } }
+  // Panel-only (never offered to the model). Undo runs only when nothing else changed the project
+  // since the agent's last step: "expect" is the project revision the panel saw after that step.
+  T.undo_steps = function (a) {
+    var now = revision(), n = Math.max(1, a.count || 1);
+    if (has(a, 'expect') && now !== null && now !== a.expect) return { undone: 0, blocked: true };
+    for (var i = 0; i < n; i++) app.executeCommand(16);
+    return { undone: n };
+  };
+  T.undo_last = function (a) { return T.undo_steps({ count: 1, expect: a.expect }); };
+  var READ = { undo_last: 1, undo_steps: 1, begin_run: 1, end_run: 1, get_project_info: 1, list_items: 1, get_comp: 1, get_layer: 1, get_property: 1, list_properties: 1, find_effects: 1, find_fonts: 1, render_frame: 1 };
+
+  function call(name, argsJson, runId) {
+    var fn = T.hasOwnProperty(name) ? T[name] : null;
     if (!fn) return stringify({ ok: false, error: 'Unknown tool: ' + name });
     var args;
     try { args = argsJson ? parse(argsJson) : {}; } catch (e) { return stringify({ ok: false, error: 'Bad arguments: ' + e.message }); }
     if (!args || typeof args !== 'object') args = {};
-    var undo = !READ[name];
-    if (undo) app.beginUndoGroup('Agent: ' + name.replace(/_/g, ' '));
+    var undo = !READ[name], before = revision(), out;
+    if (undo && runId !== undefined && runId !== null && runId !== '') {
+      if (!RUN || RUN.id !== String(runId)) return stringify({ ok: false, error: 'This request has ended. Nothing was changed.' });
+      try { enforce(name, args); } catch (scopeErr) { return stringify({ ok: false, error: scopeErr.message, scope: true }); }
+      RUN.active = true;
+    }
+    if (undo) app.beginUndoGroup('Motion Agent: ' + name.replace(/^qt_/, '').replace(/_/g, ' '));
     try {
-      return stringify({ ok: true, result: fn(args) });
+      out = { ok: true, result: fn(args) };
     } catch (err) {
-      return stringify({ ok: false, error: String(err.message || err) + (err.line && name !== 'run_script' ? ' [host.jsx line ' + err.line + ']' : '') });
+      out = { ok: false, error: String(err.message || err) + (err.line && name !== 'run_script' && !err.plain ? ' [line ' + err.line + ']' : '') };
     } finally {
       if (undo) app.endUndoGroup();
+      if (RUN) RUN.active = false;
     }
+    var after = revision();
+    if (undo && !out.ok && before !== null && after !== before) {
+      // A tool that failed half way leaves nothing behind.
+      app.executeCommand(16);
+      out.rolledBack = true;
+      after = revision();
+    }
+    out.before = before;
+    out.rev = after;
+    out.changed = undo && out.ok && (before === null || after !== before);
+    return stringify(out);
   }
 
-  return { version: VERSION, call: call, tools: T, stringify: stringify, parse: parse };
+  // The other files in this folder add their tools through this.
+  var internals = {
+    READ: READ, SHORT: SHORT, fail: fail, has: has, trim: trim, round: round, inList: inList, hasArabic: hasArabic, color: color,
+    allItems: allItems, itemType: itemType, getComp: getComp, getLayer: getLayer, getFolder: getFolder, layerType: layerType,
+    resolveProp: resolveProp, dims: dims, easeArr: easeArr, readVal: readVal, layerOut: layerOut, compOut: compOut,
+    centerAnchor: centerAnchor, track: track, trackComp: trackComp, targets: targets, makeShape: makeShape, setRTL: setRTL, align: align,
+    rectShape: rectShape, quote: quote, revision: revision, aeMajor: aeMajor
+  };
+  return { version: VERSION, call: call, tools: T, internals: internals, stringify: stringify, parse: parse };
 })();
