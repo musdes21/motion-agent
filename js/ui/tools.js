@@ -3,8 +3,8 @@
   'use strict';
   var el = App.el, t = App.t, icon = App.icon, A = App.agent, view = null, open = 'qEase';
   var V = { to: 'comp', order: 'top', frames: 3, overlap: 0, amount: 50, speed: 50, loop: 'cycle', wprop: 'position', freq: 2, wamt: 20, nul: 'Control', each: false, pre: 'Precomp', pat: '* ##', start: 1, find: '', curve: [0.65, 0, 0.35, 1], replace: true };
-  var EASES = [['easyEase', [0.33, 0, 0.67, 1]], ['smooth', [0.65, 0, 0.35, 1]], ['easeOut', [0.16, 1, 0.3, 1]], ['easeIn', [0.55, 0, 0.85, 0.35]], ['snap', [0.34, 1.56, 0.64, 1]], ['linear', 'linear'], ['hold', 'hold']];
-  var NAMES = { anchor: 'qAnchor', align: 'qAlign', distribute: 'qDistribute', fit: 'qFit', ease: 'qEase', stagger: 'qStagger', sequence: 'qSequence', trim: 'qTrim', reverse: 'qReverse', copy: 'qCopy', paste: 'qPaste', overshoot: 'qOvershoot', bounce: 'qBounce', loop: 'qLoop', wiggle: 'qWiggle', 'null': 'qNull', precompose: 'qPrecompose', rename: 'qRename', motion_blur: 'qBlur', organize: 'qOrganize', create: 'qCreate' };
+  var EASES = [['easyEase', [0.33, 0, 0.67, 1]], ['smooth', [0.65, 0, 0.35, 1]], ['easeOut', [0.16, 1, 0.3, 1]], ['easeIn', [0.55, 0, 0.85, 0.35]], ['snap', [0.34, 1.56, 0.64, 1]], ['eSine', [0.37, 0, 0.63, 1]], ['eQuart', [0.76, 0, 0.24, 1]], ['eExpo', [0.87, 0, 0.13, 1]], ['eCirc', [0.85, 0, 0.15, 1]], ['eQuintOut', [0.22, 1, 0.36, 1]], ['eExpoIn', [0.7, 0, 0.84, 0]], ['eBackIn', [0.36, 0, 0.66, -0.56]], ['eBackBoth', [0.68, -0.6, 0.32, 1.6]], ['linear', 'linear'], ['hold', 'hold']];
+  var NAMES = { anchor: 'qAnchor', align: 'qAlign', distribute: 'qDistribute', fit: 'qFit', ease: 'qEase', stagger: 'qStagger', sequence: 'qSequence', trim: 'qTrim', reverse: 'qReverse', copy: 'qCopy', paste: 'qPaste', overshoot: 'qOvershoot', bounce: 'qBounce', loop: 'qLoop', wiggle: 'qWiggle', 'null': 'qNull', precompose: 'qPrecompose', rename: 'qRename', motion_blur: 'qBlur', organize: 'qOrganize', create: 'qCreate', cursor: 'qCursor', proximity: 'qProximity', matchcut: 'qMatchcut', camera_path: 'qCamera', grid: 'qGrid', rect: 'qRect', glass: 'qGlass', gradient: 'qGradient', texture: 'qTexture', pins: 'qPins', guides: 'qGuides' };
 
   App.quick = function (tool, args, btn) {
     if (A.run) { App.toast(t('busy'), { kind: 'warn' }); return Promise.resolve(); }
@@ -31,14 +31,18 @@
     if (!view) return;
     var old = view.querySelector('.scroll'), top = old ? old.scrollTop : 0;
     App.clear(view);
+    var S = App.studio({ go: go, repaint: paint });
     var s = el('div.scroll', {}, el('p.note.hint', { text: t('selectionHint') }),
       group('gLayout', [anchor(), align()], [distribute, fit]),
+      group('gUi', null, S.ui),
+      group('gMake', null, S.make),
+      group('gBrand', null, S.brand),
       group('gKeys', null, [ease, reverse]),
       group('gTiming', null, [stagger, sequence, trim]),
       group('gDynamic', null, [physics('overshoot', 'activity'), physics('bounce', 'arrow-down'), loop, wiggle]),
       group('gLayers', null, [nul, precompose, rename, blur]),
       group('gAudio', null, [audio]),
-      group('gProject', null, [create, organize]));
+      group('gProject', null, [S.review, create, organize]));
     view.appendChild(s); s.scrollTop = top;
   }
   function group(name, direct, rows) { return el('div.group', {}, el('h2', { text: t(name) }), direct && el('div.direct', {}, direct), el('div.acc', {}, rows.map(function (f) { var o = typeof f === 'function' ? f() : f; return row(o); }))); }

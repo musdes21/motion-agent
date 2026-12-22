@@ -41,7 +41,19 @@ const QUICK = {
   null: '{name} control null parented to the layers',
   rename: '{pattern: "Card ##"}',
   motion_blur: '{on}',
-  trim: '{to: work|comp}'
+  trim: '{to: work|comp}',
+  // Studio tools (jsx/studio.jsx). Pass layers: [] for the ones that create something new.
+  cursor: '{style: arrow|hand|beam|cross|dot|ring, size, time, move, hold, click: bool, points?: [[x,y]]} a pointer that visits the layers in order and clicks them',
+  proximity: '{preset: grow|shrink|lift|push|pull|tilt|fade|reveal|focus, effector?: layer, radius, inner, strength} layers react while the effector (default: the cursor) passes; {remove: true} takes it off',
+  matchcut: '{incoming: [layers of scene 2], type: left|right|up|down|zoomIn|zoomOut|path, angle, duration, blur, time: the cut} "layers" is scene 1; both scenes in one comp, at their final places',
+  camera_path: '{move, hold, wide: bool, shots?: [{layer or point, zoom}]} makes a new comp with one continuous camera over this comp, visiting the layers in order',
+  grid: '{layout: grid|ring|sphere, columns, spacingX, spacingY, radius, animate: bool} one null with sliders (layout morphs 0-1-2, columns, turn, open) places all layers',
+  rect: '{width, height, radius, color, position, name} rectangle whose size and corners stay sliders',
+  glass: '{width, height, radius, refraction: 0-100, frost, tint, tintOpacity, position, name} pane that bends and blurs what is below it',
+  gradient: '{colors: [a,b], angle, speed} on text or shapes; speed > 0 moves it',
+  texture: '{pattern: grid|dots|lines|diagonal|cross|checker, size, color, opacity, speed} full-frame background pattern',
+  pins: '{style: box|points, color, size, animate: bool} design-tool selection box, or points and handles on shape paths',
+  guides: '{kind: edges|margin|circles, color, margin, animate: bool} construction lines around the layers'
 };
 
 const TOOLS = [
@@ -70,6 +82,9 @@ const TOOLS = [
   { name: 'find_fonts', readOnly: true,
     description: 'Search installed fonts (After Effects 2024+). Returns PostScript names to pass as "font".',
     inputSchema: obj({ query: str('Part of the family or PostScript name, e.g. "Cairo", "Tajawal", "Inter".') }) },
+  { name: 'review_scene', readOnly: true,
+    description: 'Check a comp for common mistakes without changing it: missing files, expression errors, text that is cut or too short to read, layers outside the frame, moves without easing or too sudden, baked keyframes, dead time, repeated names. Run it before you finish, fix what matters, and run it again.',
+    inputSchema: obj({ comp }) },
   { name: 'render_frame', readOnly: true,
     description: 'Render one frame of a comp and look at it. Use after visual changes to check layout, text and colors.',
     inputSchema: obj({ comp, time: num('Seconds; default: current time.'), maxSize: num('Longest side of the returned image in pixels (default 1024).') }) },
@@ -182,7 +197,7 @@ const TOOLS = [
     description: 'Apply a motion from list_motions. Motions that need layers act on "layers" (or the selection); scene motions create their own layers at "time". Everything stays editable.',
     inputSchema: obj({ motion: str('Motion id from list_motions.'), params: { type: 'object', description: 'Setting id -> value, as listed by list_motions. Omit for the defaults.' }, comp, layers: { type: 'array', items: { type: ['string', 'integer'] } }, time: num('Start time in seconds. Default: each layer\'s in point, or the playhead for scenes.'), gap: num('Seconds between layers.'), replace: bool('Replace existing animation on the same properties.') }, ['motion']) },
   { name: 'quick_tool', runner: 'panel',
-    description: 'Precise layout and timing operations that respect real layer bounds: ' + Object.keys(QUICK).map((k) => k + ' ' + QUICK[k]).join('; ') + '.',
+    description: 'Precise layout, timing, interface-motion and design tools that respect real layer bounds: ' + Object.keys(QUICK).map((k) => k + ' ' + QUICK[k]).join('; ') + '.',
     inputSchema: obj({ tool: { type: 'string', enum: Object.keys(QUICK) }, comp, layers: { type: 'array', items: { type: ['string', 'integer'] } }, args: { type: 'object', description: 'The tool\'s own arguments, as described.' } }, ['tool', 'layers']) },
   { name: 'propose_plan', readOnly: true, runner: 'panel', modes: ['plan'],
     description: 'Show the user your plan as an editable card. Call it once, after looking at the project, instead of writing the plan as text. Nothing is changed until the user approves it.',

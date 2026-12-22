@@ -90,9 +90,8 @@ test('agent: steps, failure note, retry, before/after, undo of the whole request
 
 test('undo stops when the user has edited since', async (p) => {
   await p.size(360, 760); await p.open('fast=1&lang=en'); await ask(p, 'Animate'); await done(p);
-  await p.run('App.demoEdit()'); await p.click('.summary .btn', 'Undo'); await p.sleep(200);
+  await p.run('App.demoEdit()'); await p.click('.summary .btn', 'Undo'); await p.until(`document.querySelector('.toast,.dialog')`, 5000);
   assert.strictEqual(await p.run(`document.querySelectorAll('.step.undone').length`), 0);
-  assert.ok(await p.run(`!!document.querySelector('.toast,.dialog')`), 'the user is told');
 });
 
 test('plan: nothing changes before approval; edited plan is what runs', async (p) => {
@@ -186,6 +185,23 @@ test('quick tools call After Effects directly', async (p) => {
   await p.click('.anchor button'); await p.until(`App.demoCalls.some(function(c){return c[0]==='qt_anchor'&&c[1].x===0&&c[1].y===0})`);
   await p.click('.tool-row', 'Stagger'); await p.click('.tool-body .btn.primary'); await p.until(`App.demoCalls.some(function(c){return c[0]==='qt_stagger'&&c[1].frames===3})`);
   assert.ok(await p.run('App.agent.undo.length>=2')); assert.strictEqual(await p.run(`document.querySelectorAll('#toasts .link').length`), 1, 'one undo offer, for the last change');
+});
+
+test('studio tools: scenes for a match cut, a cursor, and the scene review', async (p) => {
+  await p.size(360, 760); await p.open('fast=1&lang=en&sel=text'); await p.run(`App.go('tools');App.demoCalls.length=0`);
+  await p.click('.tool-row', 'Match cut'); await p.click('.tool-body .btn.primary'); await p.until(`/both scenes/.test(document.querySelector('#toasts').textContent)`); assert.strictEqual(await p.run(`App.demoCalls.some(function(c){return c[0]==='qt_matchcut'})`), false);
+  await p.click('.scene-set .btn'); await p.until(`document.querySelectorAll('.scene-names .note')[0].textContent!=='No layers yet'`); await p.run(`App.demoSelect(['shape'])`); await p.sleep(60); await p.click('.scene-set:nth-of-type(2) .btn, .scene-set + .scene-set .btn'); await p.until(`document.querySelectorAll('.scene-names .note')[1].textContent==='Logo Mark'`);
+  await p.click('.tool-body > .btn.primary, .tool-body .btn.primary'); await p.until(`App.demoCalls.some(function(c){return c[0]==='qt_matchcut'&&c[1].incoming[0]==='Logo Mark'&&c[1].layers.length===1})`);
+  await p.click('.tool-row', 'Cursor'); await p.click('.tool-body .btn.primary'); await p.until(`App.demoCalls.some(function(c){return c[0]==='qt_cursor'&&c[1].click===true})`);
+  await p.click('.tool-row', 'Review the scene'); await p.click('.tool-body .btn.primary'); await p.until(`document.querySelectorAll('.review li').length===3`); assert.ok(await p.run(`/missing/.test(document.querySelector('.review li').textContent)`)); await p.click('.review .link'); await p.until(`App.demoCalls.some(function(c){return c[0]==='focus_layer'&&c[1].layer===4})`);
+});
+
+for (const lang of ['ar', 'en']) for (const w of [280, 360, 600]) test('studio tools: every one opens cleanly, ' + lang + ' ' + w, async (p) => {
+  await p.size(w, 760); await p.open('fast=1&lang=' + lang); await p.run(`App.go('tools')`);
+  const bad = await p.run(`(function(){var out=[],q='.tool-row',n=document.querySelectorAll(q).length;for(var i=0;i<n;i++){var r=document.querySelectorAll(q)[i];if(!r.hasAttribute('aria-expanded'))continue;if(r.getAttribute('aria-expanded')!=='true')r.click();${LAYOUT}.forEach(function(b){out.push(document.querySelectorAll(q)[i].textContent+': '+b)})}return out})()`);
+  if (shots && w === 360) for (const [k, i] of [['cursor', 0], ['cut', 2], ['glass', 6], ['pins', 9]]) { await p.run(`(function(){var r=document.querySelectorAll('.tool-row')[${i}+2];if(r.getAttribute('aria-expanded')!=='true')r.click();document.querySelector('.tool.open').scrollIntoView({block:'center'})})()`); await p.sleep(150); await p.shot(path.join(shots, `${lang}-tool-${k}.png`)); }
+  await p.run(`App.review()`); await p.until(`document.querySelectorAll('.review li').length===3`); await p.sleep(400); for (const b of await p.run(LAYOUT)) bad.push('review: ' + b); if (shots && w === 360) await p.shot(path.join(shots, `${lang}-review.png`));
+  assert.deepStrictEqual(bad, []);
 });
 
 test('lost connection is shown and nothing pretends to work', async (p) => {

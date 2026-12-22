@@ -443,4 +443,5 @@
     fail('what must be comp, title or background.');
   };
   X.READ.qt_copy = 1;
+  X.compBox = compBox;
 })();

@@ -27,8 +27,8 @@ test('every text exists in Arabic and English', () => {
   const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join(); assert.deepStrictEqual(Object.keys(S).filter((k) => holes(S[k][0]) !== holes(S[k][1])), []);
 });
 test('messages a user can meet are translated', () => {
-  const App = { settings: { lang: 'ar' } }; new Function('window', read('js/core/messages.js'))({ App }); const bad = [], dev = /^(Pass |Unknown motion|edge must|property must|type must|what must|Could not set )/;
-  for (const f of ['jsx/quick.jsx', 'jsx/motion.jsx', 'jsx/context.jsx']) for (const m of read(f).matchAll(/(?:fail|warn\.push)\(((?:'[^']*'|"[^"]*"|[^'"()]|\([^()]*\))+)\);/g)) { if (!/['"]/.test(m[1])) continue; const s = m[1].split(/(\'(?:[^\']*)\')/).map((x) => (/^'/.test(x) ? x.slice(1, -1) : x.trim() === '' ? '' : 'Name')).join(''); if (!dev.test(s) && App.say(s) === s) bad.push(f + ' ' + s); }
+  const App = { settings: { lang: 'ar' } }; new Function('window', read('js/core/messages.js'))({ App }); const bad = [], dev = /^(Pass |Unknown motion|edge must|property must|type must|what must|(style|preset|layout|kind|pattern) must|Could not set )/;
+  for (const f of ['jsx/quick.jsx', 'jsx/motion.jsx', 'jsx/context.jsx', 'jsx/studio.jsx']) for (const m of read(f).matchAll(/(?:fail|warn\.push)\(((?:'[^']*'|"[^"]*"|[^'"()]|\([^()]*\))+)\);/g)) { if (!/['"]/.test(m[1])) continue; const s = m[1].split(/(\'(?:[^\']*)\')/).map((x) => (/^'/.test(x) ? x.slice(1, -1) : x.trim() === '' ? '' : 'Name')).join(''); if (!dev.test(s) && App.say(s) === s) bad.push(f + ' ' + s); }
   assert.deepStrictEqual(bad, []);
 });
 test('icons used exist', () => { const w = {}; new Function('window', read('js/core/icons.js'))(w); const bad = []; for (const f of walk('js/ui', '.js').concat('js/main.js')) for (const m of read(f).matchAll(/(?:icon|iconBtn)\('([a-z0-9-]+)'|icon: '([a-z0-9-]+)'/g)) if (!w.MAIcons[m[1] || m[2]]) bad.push(f + ' ' + (m[1] || m[2])); assert.deepStrictEqual(bad, []); });

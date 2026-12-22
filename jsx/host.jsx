@@ -1257,6 +1257,8 @@ var MA = (function () {
     }
     if (name === 'add_marker' && !has(a, 'layer')) fail('Out of scope: add markers to a selected layer, not to the composition.');
     var refs = has(a, 'layers') && a.layers instanceof Array ? a.layers : (has(a, 'layer') ? [a.layer] : []);
+    if (a.incoming instanceof Array) refs = refs.concat(a.incoming);
+    if (has(a, 'effector')) refs = refs.concat([a.effector]);
     for (var i = 0; i < refs.length; i++) {
       var l = getLayer(c, refs[i]);
       if (!layerAllowed(l)) fail('Out of scope: "' + l.name + '" was not selected. The user limited this request to the selected layers.');

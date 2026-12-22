@@ -25,6 +25,8 @@
     render_frame: function () { return { dataUrl: frame(), comp: comp ? comp.name : '', time: 2.4, width: 1920, height: 1080 }; },
     begin_run: function (a) { if (a.scope === 'selection' && !sel.length) throw new Error('No layers are selected. Select layers, or change the scope.'); runId = a.id; return {}; }, end_run: function () { runId = null; return {}; },
     find_audio: function () { return { path: 'demo.wav', comp: 'Summer Launch 16x9', layer: 5, startTime: 0, inPoint: 0, outPoint: 12, stretch: 100 }; }, focus_layer: function () { return {}; },
+    selected_names: function () { if (!sel.length) throw new Error('Select at least one layer first.'); return { comp: comp.name, names: sel.map(function (i) { return L[i].name; }) }; },
+    review_scene: function () { return { comp: comp.name, layers: L.length, total: 3, issues: [{ level: 'tip', code: 'still', time: 4, seconds: 5.5 }, { level: 'warn', code: 'linear', layer: 'Subtitle', index: 2, time: 1.2 }, { level: 'error', code: 'missing', layer: 'Product Shot.png', index: 4 }] }; },
     get_comp: function () { return { name: 'Summer Launch 16x9' }; }, capture_motion: function () { return { name: 'Logo Mark', job: { kind: 'layer', at: 'in', tracks: [{ prop: 'opacity', keys: [{ t: 0, v: 0 }, { t: 0.5, v: 100 }] }] } }; },
     undo_steps: function (a) { if (a.expect !== rev) return { undone: 0, blocked: true }; rev++; return { undone: a.count }; } };
   App.connectHost = function () { return wait(q.get('offline') ? 1 : 200).then(function () { if (q.get('offline')) throw new Error('offline'); return 'demo'; }); };

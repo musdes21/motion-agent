@@ -88,7 +88,7 @@
     return '"' + String(s).replace(/[\\"]/g, '\\$&').replace(/[\u0000-\u001f\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }) + '"';
   }
   App.connectHost = function () {
-    var files = ['host.jsx', 'context.jsx', 'motion.jsx', 'quick.jsx'].map(function (f) { return '$.evalFile(' + lit(path.join(ext, 'jsx', f).replace(/\\/g, '/')) + ');'; }).join('');
+    var files = ['host.jsx', 'context.jsx', 'motion.jsx', 'quick.jsx', 'studio.jsx'].map(function (f) { return '$.evalFile(' + lit(path.join(ext, 'jsx', f).replace(/\\/g, '/')) + ');'; }).join('');
     return evalScript('try{' + files + 'MA.version}catch(e){"ERR "+e.toString()+" line "+e.line}').then(function (r) {
       if (!/^\d+\.\d+\.\d+$/.test(r)) { App.log('host', r || 'no answer'); throw new Error(App.t('hostFail')); }
       return r;

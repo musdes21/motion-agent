@@ -422,5 +422,5 @@
     return { name: l.name, job: { kind: 'layer', at: 'in', tracks: tracks } };
   };
   X.READ.capture_motion = 1;
-  X.writeKeys = writeKeys; X.prepare = prepare; X.slider = slider; X.tg = tg; X.bounds = bounds;
+  X.writeKeys = writeKeys; X.prepare = prepare; X.slider = slider; X.tg = tg; X.bounds = bounds; X.addFx = addFx; X.fxParam = fxParam;
 })();

@@ -50,7 +50,9 @@ async function launch() {
     },
     async until(code, ms) { const end = Date.now() + (ms || 15000); while (Date.now() < end) { try { if (await page.run('!!(' + code + ')')) return; } catch (e) { /* the page is still loading */ } await sleep(40); } throw new Error('Timed out waiting for: ' + code); },
     async click(sel, text) {
-      const p = await page.run('(function(){var n=[].filter.call(document.querySelectorAll(' + JSON.stringify(sel) + '),function(x){return x.offsetParent!==null&&(' + JSON.stringify(text || '') + '===""||x.textContent.indexOf(' + JSON.stringify(text || '') + ')>=0)})[0];if(!n)return null;n.scrollIntoView({block:"center"});var r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+      const find = () => page.run('(function(){var n=[].filter.call(document.querySelectorAll(' + JSON.stringify(sel) + '),function(x){return x.offsetParent!==null&&(' + JSON.stringify(text || '') + '===""||x.textContent.indexOf(' + JSON.stringify(text || '') + ')>=0)})[0];if(!n)return null;n.scrollIntoView({block:"center"});var r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+      // Pictures that finish loading can move the target, so wait until it stays in place.
+      let p = await find(); for (let i = 0, same = 0; i < 40 && same < 2; i++) { await sleep(25); const q = await find(); same = p && q && p[0] === q[0] && p[1] === q[1] ? same + 1 : 0; p = q; }
       if (!p) throw new Error('Nothing to click: ' + sel + ' ' + (text || ''));
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
       await sleep(30);

@@ -6,7 +6,7 @@ const { connect } = require('../../scripts/ae-remote.js');
 const esc = (s) => JSON.stringify(s).replace(/[\u007f-\uffff]/g, (x) => '\\u' + x.charCodeAt(0).toString(16).padStart(4, '0'));
 (async () => {
   const c = await connect();
-  for (const f of ['host', 'context', 'motion', 'quick']) { const r = await c.jsx('try{$.evalFile(new File(' + esc(path.join(__dirname, '..', '..', 'jsx', f + '.jsx').replace(/\\/g, '/')) + '));"ok"}catch(e){e.message+" @"+e.line}'); assert.strictEqual(r, 'ok', f + ': ' + r); }
+  for (const f of ['host', 'context', 'motion', 'quick', 'studio']) { const r = await c.jsx('try{$.evalFile(new File(' + esc(path.join(__dirname, '..', '..', 'jsx', f + '.jsx').replace(/\\/g, '/')) + '));"ok"}catch(e){e.message+" @"+e.line}'); assert.strictEqual(r, 'ok', f + ': ' + r); }
   const raw = async (n, a, run) => JSON.parse(await c.jsx('MA.call(' + esc(n) + ',' + esc(JSON.stringify(a || {})) + (run ? ',' + esc(run) : '') + ')'));
   const ok = async (n, a, run) => { const r = await raw(n, a, run); assert(r.ok, n + ': ' + r.error); return r.result; };
   assert(!(await ok('get_project_info')).projectFile, 'Use a new, empty project.');

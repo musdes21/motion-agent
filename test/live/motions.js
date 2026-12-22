@@ -12,7 +12,7 @@ const W = 1280, H = 720;
 
 (async () => {
   const c = await connect();
-  for (const f of ['host', 'context', 'motion', 'quick']) await c.jsx('$.evalFile(new File(' + esc(path.join(__dirname, '..', '..', 'jsx', f + '.jsx').replace(/\\/g, '/')) + '))');
+  for (const f of ['host', 'context', 'motion', 'quick', 'studio']) await c.jsx('$.evalFile(new File(' + esc(path.join(__dirname, '..', '..', 'jsx', f + '.jsx').replace(/\\/g, '/')) + '))');
   const call = async (n, a) => JSON.parse(await c.jsx('MA.call(' + esc(n) + ',' + esc(JSON.stringify(a)) + ')'));
   const project = await call('get_project_info', {});
   if (project.result.projectFile) throw new Error('A saved project is open. Run this in a new, empty project.');
