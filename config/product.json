@@ -1,0 +1,9 @@
+{
+  "name": "Motion Agent",
+  "id": "com.motionagent.panel",
+  "version": "1.0.0",
+  "channel": "beta",
+  "links": { "support": "https://github.com/musdes21/motion-agent/issues", "docs": "https://github.com/musdes21/motion-agent#readme" },
+  "licensing": { "enabled": false, "server": "", "publicKey": "", "trialDays": 14, "offlineGraceDays": 14, "buyUrl": "" },
+  "updates": { "manifest": "", "publicKey": "" }
+}

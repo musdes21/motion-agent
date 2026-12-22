@@ -61,10 +61,10 @@ const AGENT_ACTIONS = [
   'add_camera', 'add_light', 'add_item_layer', 'set_layer', 'set_transform',
   'set_property', 'set_keyframes', 'set_expression', 'add_effect', 'add_mask',
   'precompose', 'duplicate_layer', 'delete_layers', 'add_marker',
-  'add_to_render_queue', 'save_project', 'add_beat_markers', 'run_script'
+  'add_to_render_queue', 'save_project', 'add_beat_markers', 'apply_motion', 'quick_tool', 'run_script'
 ];
 function panelConfig(url) {
-  const match = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/mcp\/[0-9a-f]{32}\/(agent|chat)$/.exec(url);
+  const match = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})\/mcp\/[0-9a-f]{32}\/(agent|plan|chat)$/.exec(url);
   if (!match || +match[1] > 65535) throw new Error('Invalid Motion Agent bridge address.');
   const config = [
     'mcp_servers.ae.url=' + toml(url),

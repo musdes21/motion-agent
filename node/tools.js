@@ -25,6 +25,25 @@ const layerCommon = {
 const obj = (properties, required) => ({ type: 'object', properties, required: required || [], additionalProperties: false });
 const withCommon = (p) => Object.assign({ comp }, p, layerCommon);
 
+// Quick Tools the model may use (jsx/quick.jsx, without the qt_ prefix).
+const QUICK = {
+  align: '{edge: left|hcenter|right|top|vcenter|bottom, to: comp|selection}',
+  distribute: '{axis: h|v, gap?: px} (3+ layers, or 2+ with gap)',
+  anchor: '{x, y: 0-1} moves the anchor point, not the layer',
+  fit: '{mode: fit|fill|stretch} to the comp',
+  ease: '{curve: [x1,y1,x2,y2] or linear or hold} on the layers\' keyframes',
+  stagger: '{frames, order: top|bottom|center|random}',
+  sequence: '{overlap: frames}',
+  overshoot: '{amount, speed: 0-100} expression with sliders',
+  bounce: '{amount, speed: 0-100} expression with sliders',
+  loop: '{type: cycle|pingpong|offset|continue}',
+  wiggle: '{property: position|scale|rotation|opacity, frequency, amount}',
+  null: '{name} control null parented to the layers',
+  rename: '{pattern: "Card ##"}',
+  motion_blur: '{on}',
+  trim: '{to: work|comp}'
+};
+
 const TOOLS = [
   // ---------------------------------------------------------------- read
   { name: 'get_project_info', readOnly: true,
@@ -155,6 +174,22 @@ const TOOLS = [
   { name: 'analyze_reference', readOnly: true, runner: 'node',
     description: 'Watch a reference video on disk: returns its size, fps, duration, the times of its cuts, and frames as images (evenly spaced plus one after each cut) so you can study layout, type, color, timing and motion.',
     inputSchema: obj({ path: str('Full path of the video.'), frames: { type: 'integer', description: 'How many evenly spaced frames, 1-24 (default 12).' }, start: num('From this second.'), end: num('Until this second.'), maxSize: num('Longest side of each frame in pixels (default 512).') }, ['path']) },
+  // ---------------------------------------------------------------- the panel's own motion library and quick tools
+  { name: 'list_motions', readOnly: true, runner: 'panel',
+    description: 'The built-in motion library: tested, editable animations (text, Arabic text, logos, lower thirds, transitions, charts, camera, beats) with their settings. Prefer these over hand-made keyframes when one fits.',
+    inputSchema: obj({ category: str('Optional: text, logo, transitions, social, lower, shape, camera, typography, infographics, effects, expressions, audio, arabic.') }) },
+  { name: 'apply_motion', runner: 'panel',
+    description: 'Apply a motion from list_motions. Motions that need layers act on "layers" (or the selection); scene motions create their own layers at "time". Everything stays editable.',
+    inputSchema: obj({ motion: str('Motion id from list_motions.'), params: { type: 'object', description: 'Setting id -> value, as listed by list_motions. Omit for the defaults.' }, comp, layers: { type: 'array', items: { type: ['string', 'integer'] } }, time: num('Start time in seconds. Default: each layer\'s in point, or the playhead for scenes.'), gap: num('Seconds between layers.'), replace: bool('Replace existing animation on the same properties.') }, ['motion']) },
+  { name: 'quick_tool', runner: 'panel',
+    description: 'Precise layout and timing operations that respect real layer bounds: ' + Object.keys(QUICK).map((k) => k + ' ' + QUICK[k]).join('; ') + '.',
+    inputSchema: obj({ tool: { type: 'string', enum: Object.keys(QUICK) }, comp, layers: { type: 'array', items: { type: ['string', 'integer'] } }, args: { type: 'object', description: 'The tool\'s own arguments, as described.' } }, ['tool', 'layers']) },
+  { name: 'propose_plan', readOnly: true, runner: 'panel', modes: ['plan'],
+    description: 'Show the user your plan as an editable card. Call it once, after looking at the project, instead of writing the plan as text. Nothing is changed until the user approves it.',
+    inputSchema: obj({ title: str('What will be done, in a few words.'), steps: { type: 'array', items: obj({ title: str('One concrete step.'), detail: str('How: timing, easing, values.'), layers: { type: 'array', items: { type: 'string' }, description: 'Existing layers it changes.' }, creates: { type: 'array', items: { type: 'string' }, description: 'New comps or layers.' }, approval: bool('True if it deletes, overwrites, saves or runs a script.') }, ['title']) }, notes: str('Assumptions or choices the user may want to change.') }, ['title', 'steps']) },
+  { name: 'report_progress', readOnly: true, runner: 'panel', modes: ['agent'],
+    description: 'Only when working from an approved plan: mark a plan step as started or finished so the user can follow along.',
+    inputSchema: obj({ step: { type: 'integer', description: '1-based step number.' }, status: { type: 'string', enum: ['started', 'done', 'skipped'] } }, ['step', 'status']) },
   { name: 'run_script', approval: 'always',
     description: 'Run custom ExtendScript (ES3) for what no other tool can do. The user sees the code and must approve it, so keep it short and explain why in "reason". The value of the last expression is returned. Runs as one undo step.',
     inputSchema: obj({ code: str('ExtendScript code.'), reason: str('One sentence for the user: why this script is needed.') }, ['code', 'reason']) }
@@ -164,7 +199,8 @@ const BY_NAME = {};
 for (const t of TOOLS) BY_NAME[t.name] = t;
 
 function forMode(mode) {
-  return TOOLS.filter((t) => mode !== 'chat' || t.readOnly).map((t) => ({
+  const known = mode === 'agent' || mode === 'plan' ? mode : 'chat';
+  return TOOLS.filter((t) => (known === 'agent' || t.readOnly) && (!t.modes || t.modes.indexOf(known) >= 0)).map((t) => ({
     name: t.name,
     description: t.description,
     inputSchema: t.inputSchema,
@@ -172,4 +208,4 @@ function forMode(mode) {
   }));
 }
 
-module.exports = { TOOLS, BY_NAME, forMode };
+module.exports = { TOOLS, BY_NAME, QUICK, forMode };

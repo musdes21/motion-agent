@@ -303,8 +303,8 @@ async function transcribe(file, lang) {
   const wav = file.replace(/\.[^.]+$/, '') + '-16k.wav';
   await run(need(ffmpeg(), 'ffmpeg'), ['-v', 'error', '-i', file, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', '-y', wav]);
   const args = ['-m', model, '-f', wav, '-nt', '-np', '-l', lang || 'auto', '-t', String(Math.max(2, Math.min(8, os.cpus().length)))];
-  const r = await run(exe, args, { timeout: 300000 });
-  try { fs.unlinkSync(wav); } catch (e) { /* temp */ }
+  let r;
+  try { r = await run(exe, args, { timeout: 300000 }); } finally { try { fs.unlinkSync(wav); } catch (e) { /* temp */ } }
   return r.stdout.toString('utf8').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
 }
 

@@ -1,7 +1,8 @@
 /* Motion Agent: runs Claude Code (`claude -p`) with the user's own sign-in and streams what it does.
    Built-in tools are switched off (--tools ""), so Claude can only act through the After Effects
    tools that the panel's bridge serves. One process per user message; the conversation continues
-   with --resume <session id>. Events: init, text, tool_use, tool_result, result, error, exit. */
+   with --resume <session id>. Events: init, delta (text as it is written), text (the finished message),
+   tool_use, tool_result, result, error, exit. */
 'use strict';
 
 const { spawn } = require('child_process');
@@ -43,7 +44,7 @@ function quoteWin(a) {
 
 function workDir() {
   const dir = path.join(os.tmpdir(), 'motion-agent');
-  try { fs.mkdirSync(path.join(dir, 'session'), { recursive: true }); } catch (e) { /* exists */ }
+  try { fs.mkdirSync(path.join(dir, 'session'), { recursive: true, mode: 0o700 }); } catch (e) { /* exists */ }
   return dir;
 }
 
@@ -121,8 +122,9 @@ class ClaudeEngine extends EventEmitter {
         : 'Claude Code was not found. Install it (claude.ai/code), sign in once by running "claude" in Terminal, or set its path in Settings.');
     }
     const dir = workDir();
-    const cfgFile = path.join(dir, 'mcp.json');
-    fs.writeFileSync(cfgFile, JSON.stringify({ mcpServers: { ae: { type: 'http', url: run.mcpUrl } } }));
+    // Holds the bridge token: readable by this user only, and removed when the run ends.
+    const cfgFile = path.join(dir, 'mcp-' + process.pid + '-' + Date.now() + '.json');
+    fs.writeFileSync(cfgFile, JSON.stringify({ mcpServers: { ae: { type: 'http', url: run.mcpUrl } } }), { mode: 0o600 });
 
     const args = [
       '-p',
@@ -134,6 +136,7 @@ class ClaudeEngine extends EventEmitter {
       '--allowedTools', 'mcp__ae',
       '--setting-sources', 'project'
     ];
+    if (!this.noPartial) args.push('--include-partial-messages');
     const images = (run.images || []).filter((im) => im && im.data);
     if (images.length) args.push('--input-format', 'stream-json');     // the message then carries images
     if (this.opts.systemPromptFile) args.push('--system-prompt-file', this.opts.systemPromptFile);
@@ -174,6 +177,11 @@ class ClaudeEngine extends EventEmitter {
     child.on('error', (e) => { this.emit('error', new Error('Could not start Claude Code: ' + e.message)); });
     child.on('close', (code) => {
       this.child = null;
+      try { fs.unlinkSync(cfgFile); } catch (e) { /* already gone */ }
+      if (!gotResult && !this.stopped && !this.noPartial && /unknown option.*include-partial-messages/i.test(stderr)) {
+        this.noPartial = true;            // an older Claude Code: same request without live text
+        try { this.start(run); return; } catch (e) { this.emit('error', e); }
+      }
       if (!gotResult && !this.stopped && !this.authFailed) {
         if (needsSignIn(stderr)) this._requireSignIn();
         else this.emit('error', new Error(explain(stderr, code)));
@@ -198,6 +206,11 @@ class ClaudeEngine extends EventEmitter {
       return;
     }
     if (this.authFailed) return;
+    if (ev.type === 'stream_event') {
+      const d = ev.event && ev.event.type === 'content_block_delta' && ev.event.delta;
+      if (d && d.type === 'text_delta' && d.text && !ev.parent_tool_use_id) this.emit('delta', d.text);
+      return;
+    }
     if (ev.type === 'system' && ev.subtype === 'init') {
       this.emit('init', { sessionId: ev.session_id, model: ev.model, mcpServers: ev.mcp_servers || [], tools: ev.tools || [] });
       return;
@@ -250,4 +263,4 @@ function explain(stderr, code) {
   return 'Claude Code stopped (exit ' + code + ').' + (s ? '\n' + s.split('\n').slice(-6).join('\n') : '');
 }
 
-module.exports = { ClaudeEngine, findClaude, quoteWin, workDir };
+module.exports = { ClaudeEngine, findClaude, quoteWin, workDir, launch, cliEnv };

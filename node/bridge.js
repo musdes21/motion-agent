@@ -1,17 +1,23 @@
 /* Motion Agent: a tiny MCP server (Streamable HTTP, JSON responses only) that lives inside the panel.
    Claude Code connects to it as an "http" MCP server and calls the After Effects tools through it.
-   It listens on 127.0.0.1 only, on a random port, behind a random token in the URL.
+   It listens on 127.0.0.1 only, on a random port, behind a random token in the URL, and refuses requests
+   that a web page could make (wrong Host, or any Origin).
    Plain Node (no dependencies) so it also runs on the old Node inside After Effects 2021. */
 'use strict';
 
 const http = require('http');
 const crypto = require('crypto');
 
-const SERVER_INFO = { name: 'motion-agent', version: '0.1.0' };
+const SERVER_INFO = { name: 'motion-agent', version: require('../config/product.json').version };
+
+function sameToken(a, b) {
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
 
 /**
  * @param {object} opts
- * @param {(mode: string) => object[]} opts.listTools          tools offered in a mode ('agent' | 'chat')
+ * @param {(mode: string) => object[]} opts.listTools          tools offered in a mode ('agent' | 'plan' | 'chat')
  * @param {(name: string, args: object, mode: string) => Promise<{content: object[], isError?: boolean}>} opts.callTool
  * @param {(msg: string) => void} [opts.log]
  */
@@ -80,8 +86,9 @@ function createBridge(opts) {
   }
 
   async function onRequest(req, res) {
-    const m = /^\/mcp\/([a-f0-9]+)\/(agent|chat)\/?$/.exec(req.url.split('?')[0]);
-    if (!m || m[1] !== token) { res.writeHead(404); res.end(); return; }
+    if (req.headers.origin !== undefined || req.headers.host !== '127.0.0.1:' + port) { res.writeHead(403); res.end(); return; }
+    const m = /^\/mcp\/([a-f0-9]+)\/(agent|plan|chat)\/?$/.exec(req.url.split('?')[0]);
+    if (!m || !sameToken(m[1], token)) { res.writeHead(404); res.end(); return; }
     const mode = m[2];
     if (req.method === 'GET') { res.writeHead(405, { Allow: 'POST, DELETE' }); res.end(); return; }   // no server-sent stream
     if (req.method === 'DELETE') { res.writeHead(200); res.end(); return; }
@@ -127,7 +134,7 @@ function createBridge(opts) {
     });
   }
 
-  function url(mode) { return 'http://127.0.0.1:' + port + '/mcp/' + token + '/' + (mode === 'chat' ? 'chat' : 'agent'); }
+  function url(mode) { return 'http://127.0.0.1:' + port + '/mcp/' + token + '/' + (mode === 'agent' || mode === 'plan' ? mode : 'chat'); }
 
   function stop() { if (server) { server.close(); server = null; } }
 

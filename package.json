@@ -1,0 +1,12 @@
+{
+  "name": "motion-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI motion design assistant panel for Adobe After Effects",
+  "scripts": {
+    "test": "node scripts/test.js",
+    "test:ui": "node test/ui/run.js",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": { "acorn": "8.14.0", "electron": "6.1.12" }
+}

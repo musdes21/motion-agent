@@ -1,10 +1,14 @@
 /* Smoke test without After Effects: the bridge answers with a fake host, and Claude Code drives it.
    Run: node test/smoke-bridge.js [model]   (uses your Claude sign-in; a short haiku run by default) */
 'use strict';
+if (process.env.MA_ALLOW_PAID !== '1') {
+  console.log('Skipped: this sends a real request on your Claude account. Set MA_ALLOW_PAID=1 to run it.');
+  process.exit(0);
+}
 const path = require('path');
-const { createBridge } = require('../node/bridge');
-const { ClaudeEngine } = require('../node/engine-claude');
-const tools = require('../node/tools');
+const { createBridge } = require('../../node/bridge');
+const { ClaudeEngine } = require('../../node/engine-claude');
+const tools = require('../../node/tools');
 
 const calls = [];
 const bridge = createBridge({
@@ -23,7 +27,7 @@ const bridge = createBridge({
 
 (async () => {
   await bridge.start();
-  const engine = new ClaudeEngine({ systemPromptFile: path.join(__dirname, '..', 'prompts', 'system.md') });
+  const engine = new ClaudeEngine({ systemPromptFile: path.join(__dirname, '..', '..', 'prompts', 'system.md') });
   const mode = process.argv[3] || 'agent';
   engine.on('init', (e) => console.log('[init]', JSON.stringify({ session: e.sessionId, model: e.model, mcp: e.mcpServers, tools: e.tools })));
   engine.on('text', (t) => console.log('[text]', t));
