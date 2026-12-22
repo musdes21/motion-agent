@@ -1,5 +1,5 @@
 /* Smoke test without After Effects: the bridge answers with a fake host, and Claude Code drives it.
-   Run: node test/smoke-bridge.js [model]   (uses your Claude sign-in; a short haiku run by default) */
+   Run: MA_ALLOW_PAID=1 node test/manual/smoke-bridge.js [model]   (uses your Claude sign-in; a short haiku run by default) */
 'use strict';
 if (process.env.MA_ALLOW_PAID !== '1') {
   console.log('Skipped: this sends a real request on your Claude account. Set MA_ALLOW_PAID=1 to run it.');

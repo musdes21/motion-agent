@@ -131,10 +131,10 @@
     return out.filter(function (x) { return x !== undefined && x !== null && x !== ''; }).map(String).join(' · ').slice(0, 120);
   }
   function outcome(s) {
-    if (s.state === 'error') return String(s.output || '').replace(/ \[line \d+\]$/, '');
+    if (s.state === 'error') return App.say(s.output);
     if (s.state !== 'done') return '';
     var o; try { o = JSON.parse(s.output); } catch (e) { return ''; }
-    if (o && o.warnings && o.warnings.length) return o.warnings.join(' ');
+    if (o && o.warnings && o.warnings.length) return o.warnings.map(App.say).join(' ');
     if (o && o.expressionError) return o.expressionError;
     return '';
   }

@@ -168,7 +168,7 @@
   App.fail = function (e, where) {
     var m = e && e.message ? e.message : String(e);
     if (App.log) App.log(where || 'panel', m);
-    App.toast(m, { kind: 'error' });
+    App.toast(App.say(m), { kind: 'error' });
   };
 
   // ------------------------------------------------------------------ fields

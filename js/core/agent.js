@@ -458,6 +458,6 @@
   function problem(name, text) {
     App.log(name, text);
     if (/no conversation found|session.{0,40}not found|no rollout found/i.test(text)) { delete A.chat.sessions[name]; A.notice(t('sessionLost'), 'warn'); return; }
-    A.notice(text.length > 700 ? text.slice(0, 700) + '…' : text, 'error');
+    text = App.say(text); A.notice(text.length > 700 ? text.slice(0, 700) + '…' : text, 'error');
   }
 })(window.App);

@@ -1,6 +1,8 @@
 ---
 name: Kinetic title
 description: Bold title that builds word by word with overshoot, a light sweep and a clean exit.
+name_ar: عنوان حركي
+description_ar: عنوان عريض يُبنى كلمة كلمة مع ارتداد ولمعة وخروج نظيف.
 ---
 1. create_comp 1920x1080, 30 fps, 5 s, dark background (unless the user's comp exists).
 2. One add_text layer per word (or per line for Arabic: keep Arabic words joined in one layer). Bold font, 140-180 px, centered.

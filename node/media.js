@@ -333,7 +333,7 @@ function listSkills(extDir) {
       const id = f.replace(/\.md$/i, '');
       try {
         const k = readSkillFile(path.join(s.dir, f));
-        out[id] = { id, name: k.meta.name || id, description: k.meta.description || k.body.split('\n').find((l) => l.trim()) || '', source: s.source };
+        out[id] = { id, name: k.meta.name || id, description: k.meta.description || k.body.split('\n').find((l) => l.trim()) || '', source: s.source, nameAr: k.meta.name_ar, descAr: k.meta.description_ar };
       } catch (e) { /* unreadable */ }
     }
   }

@@ -122,7 +122,7 @@
     if (m.audio) App.toast(t('detecting'));
     App.busy(btn, A.applyMotion(m, state.params, o).then(function (r) {
       var rec = store().read('recents').filter(function (k) { return k !== keyOf(m); }); rec.unshift(keyOf(m)); store().write('recents', rec.slice(0, 16));
-      App.toast(t('applied', { n: label(m) }) + (r.warnings && r.warnings.length ? '. ' + r.warnings.join(' ') : ''), { kind: r.warnings && r.warnings.length ? 'warn' : '', action: t('undo'), on: function () { A.undoSteps(1); } });
+      App.toast(t('applied', { n: label(m) }) + (r.warnings && r.warnings.length ? '. ' + r.warnings.map(App.say).join(' ') : ''), { kind: r.warnings && r.warnings.length ? 'warn' : '', action: t('undo'), on: function () { A.undoSteps(1); } });
       App.refreshContext();
     }).catch(function (e) { App.fail(e, 'apply ' + m.id); })).then(ready);
   }

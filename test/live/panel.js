@@ -90,6 +90,12 @@ const shots = process.argv[2], sleep = (ms) => new Promise((r) => setTimeout(r, 
       await c.jsx('app.project.activeItem.layers.add(app.project.importFile(new ImportOptions(new File(' + J(wav.replace(/\\/g, '/')) + ')))).name="Click";1'); await select(['Click']); await c.js('App.beats(true)'); const n = +(await c.jsx('app.project.activeItem.layer("Click").property("ADBE Marker").numKeys')); assert.ok(n >= 8 && n <= 11, n + ' markers');
     });
     await test('the chat is there again after the panel reloads', async () => { await c.js('App.agent.flush();1'); const id = await c.js('App.agent.chat.id'), n = await c.js('App.agent.chat.items.length'); await reload(); assert.strictEqual(await c.js('App.agent.chat.id'), id); assert.strictEqual(await c.js('App.agent.chat.items.length'), n); });
+    await test('an API key saved in plain text by version 0.1 moves to the system key store', async () => {
+      if (await c.js('App.node.secrets.get("anthropic")')) { console.log('      skipped: a real key is stored'); return; }
+      await c.js('(function(){var s=JSON.parse(localStorage["ma.settings"]);s.apiKey="sk-test-not-a-key";localStorage["ma.settings"]=JSON.stringify(s)})();App.saveSettings=function(){};1'); await reload(); await until('App.node.engines.claude.opts.apiKey==="sk-test-not-a-key"');
+      assert.ok(!/sk-test/.test(await c.js('JSON.stringify(localStorage)'))); const raw = await c.js('App.node.fs.existsSync(App.node.path.join(App.node.store.root,"secrets.json"))?App.node.fs.readFileSync(App.node.path.join(App.node.store.root,"secrets.json"),"utf8"):""'); assert.ok(!/sk-test/.test(raw));
+      await c.js('App.node.secrets.remove("anthropic").then(function(){App.node.engines.claude.opts.apiKey="";})');
+    });
     await test('no page errors were logged', async () => { assert.deepStrictEqual((await c.js('App.node.log.tail(80)')).split('\n').filter((l) => /\[(page|promise|host)/.test(l)), []); });
   } finally {
     // Put the user's panel back exactly as it was.

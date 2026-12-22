@@ -24,6 +24,9 @@ function find(text, key) {
 (async () => {
   let text = ''; for await (const d of process.stdin) text += d;
   if (text[0] === '{') text = JSON.parse(text).message.content[0].text;
+  // For screenshots the script comes from a file, so the message can be an ordinary sentence.
+  const file = require('path').join(require('os').tmpdir(), 'ma-fake-next.txt');
+  if (fs.existsSync(file)) { text += '\n' + fs.readFileSync(file, 'utf8'); fs.unlinkSync(file); }
   let url;
   if (kind === 'claude') url = JSON.parse(fs.readFileSync(args[args.indexOf('--mcp-config') + 1], 'utf8')).mcpServers.ae.url;
   else url = /http:\/\/127\.0\.0\.1:\d+\/mcp\/[^"'\s]+/.exec(args.join(' '))[0];

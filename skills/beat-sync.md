@@ -1,6 +1,8 @@
 ---
 name: Beat sync
 description: Cut or pulse animation on the beats of a music track.
+name_ar: مزامنة الإيقاع
+description_ar: تحريك أو قص المشاهد على ضربات الموسيقى.
 ---
 1. Find the music: list_items type audio, or ask for the file path.
 2. detect_beats on the file (mode "grid" for a steady pulse, "onsets" for every hit). Note the BPM.
