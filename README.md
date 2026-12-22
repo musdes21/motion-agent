@@ -18,6 +18,7 @@ An assistant panel for Adobe After Effects. Describe a motion in Arabic or Engli
 - **Before and after** frames, rendered by After Effects.
 - **Motion library**: 39 motions with live previews and settings. Works without an AI engine.
 - **Quick tools**: align, distribute, fit, anchor, easing, stagger, sequence, overshoot, bounce, loop, wiggle, nulls, rename and more. Works without an AI engine.
+- **Studio tools**: cursor, proximity, match cut, camera path, grid/ring/sphere, glass, gradient, patterns, design lines and a scene review. Built from ordinary layers. Not yet tried in After Effects.
 - **Arabic**: right-to-left interface, joined letters kept intact, line and word animation made for Arabic.
 
 ## Requirements

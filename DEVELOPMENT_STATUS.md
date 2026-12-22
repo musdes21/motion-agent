@@ -14,6 +14,7 @@ Branch `feature/motion-agent-pro`. Version 1.0.0 beta. Updated 22 December 2026.
 | 8 Execution and undo | Done |
 | 9 Motion library | Done, 39 motions |
 | 10 Quick tools | Done |
+| 10b Studio tools | Built and tested with a stand-in. **Not tried in After Effects yet** |
 | 11 Suggestions | Done |
 | 12 AI quality | Prompt rewritten. **Not measured with real models** |
 | 13 Before and after | Done |

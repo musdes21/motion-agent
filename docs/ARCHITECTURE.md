@@ -29,7 +29,7 @@ No framework and no bundler. One package runs in After Effects 2020 (Chromium 61
 | `js/shared/` | `library.js` (motions as data) and `motion.js` (settings to job). Used by the page, Node and tests |
 | `js/ui/` | One file per view |
 | `js/demo.js` | Browser stand-ins. Removed from the customer package |
-| `jsx/` | `host` (tools, scope, undo), `context`, `motion` (runs library jobs), `quick` |
+| `jsx/` | `host` (tools, scope, undo), `context`, `motion` (runs library jobs), `quick`, `studio` (cursor, match cut, glass, grids, scene review) |
 | `node/` | `bridge`, `engine-claude`, `engine-codex`, `tools` (definitions), `media`, `store`, `secrets`, `diagnostics`, `updater`, `license/`, `compat` |
 | `config/product.json` | Version, channel, licence and update addresses |
 | `prompts/`, `skills/` | System prompt and built-in skills |

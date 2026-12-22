@@ -56,6 +56,15 @@ They work on the selected layers at once, without an engine. Each use is one und
 
 Layout: anchor point, align, distribute, fit. Keyframes: easing with an editable curve, stagger, sequence, copy and reverse animation. Expressions: overshoot, bounce, loop, wiggle. Layers: null control, rename, motion blur, trim, organise the project.
 
+Studio tools build ordinary layers, sliders and expressions, so the project also opens without this panel:
+
+- **Interface motion**: a cursor that visits and clicks the selected layers, layers that react when it passes near, a match cut between two scenes, a camera path in a new composition, and a grid, ring or sphere driven by one null.
+- **Elements**: a live rectangle, glass, a gradient for text and shapes, background patterns.
+- **Logo and design lines**: a selection box, path points and handles, construction lines.
+- **Review the scene**: lists common mistakes without changing anything. Click a layer name to select it.
+
+Match cut: put both scenes in one composition, select the layers of the first and press **Use selection**, do the same for the second, move the playhead to the cut and apply.
+
 ## History
 
 Conversations stay on this computer. Search, rename, pin or delete them. Deleting asks first and cannot be undone.
@@ -146,6 +155,15 @@ Shortcuts work while the panel has the focus.
 ![الأدوات](marketing/screenshots/ar-tools.png)
 
 تعمل على الطبقات المحددة فورًا بلا محرك، وكل استخدام خطوة تراجع واحدة في After Effects: نقطة الارتكاز والمحاذاة والتوزيع والملاءمة، والتسارع بمنحنى قابل للتعديل، والتتابع والتسلسل ونسخ الحركة وعكسها، والتجاوز والارتداد والتكرار والاهتزاز، وطبقة التحكم وإعادة التسمية والقص وتنظيم المشروع.
+
+تبني أدوات الاستوديو طبقات ومنزلقات وتعبيرات عادية، فيفتح المشروع حتى دون اللوحة:
+
+- **حركة الواجهات**: مؤشر يزور الطبقات المحددة وينقرها، وطبقات تتفاعل عند اقترابه، وانتقال متصل بين مشهدين، ومسار كاميرا في تركيب جديد، وشبكة أو حلقة أو كرة يحركها Null واحد.
+- **العناصر**: مستطيل حي، وزجاج، وتدرج لوني للنصوص والأشكال، وخلفيات نقشية.
+- **الشعار وخطوط التصميم**: إطار تحديد، ونقاط المسار ومقابضه، وخطوط البناء.
+- **فحص المشهد**: يعرض الأخطاء الشائعة دون تغيير شيء. انقر اسم الطبقة لتحديدها.
+
+للانتقال بين مشهدين: ضعهما في تركيب واحد، وحدد طبقات الأول واضغط **استخدم المحدد**، ثم كرر ذلك للثاني، وحرّك رأس التشغيل إلى لحظة الانتقال وطبّق.
 
 ## السجل
 

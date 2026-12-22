@@ -6,7 +6,7 @@
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit, host, services, build, installers | `npm test` | 48 of 48 |
+| Unit, host, services, build, installers | `npm test` | 57 of 57 |
 | Interface in headless Edge, demo mode | `npm run test:ui` | All |
 | Panel in real After Effects, stand-in engines | `node test/live/panel.js` | All |
 | Library in real After Effects: applied motion compared with the preview | `node test/live/motions.js` | 39 motions, 279 values |
@@ -28,6 +28,7 @@ Screenshots of the interface were also checked by eye. Those in `marketing/scree
 
 | What | Why |
 |---|---|
+| Studio tools in real After Effects, above all the look of glass, gradients and the sphere (`node test/live/studio.js`) | After Effects was open on the owner's unsaved project. Their structure, timing and expression maths are tested with the stand-in |
 | After Effects 2020 to 2025 | Not available: only 2026 is installed on the test computer |
 | macOS, including Keychain and `.pkg` | No Mac |
 | Real requests to Claude and Codex in the new version | They use paid credit; the owner has not approved it |
