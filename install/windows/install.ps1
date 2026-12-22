@@ -1,8 +1,9 @@
 <#  Motion Agent installer for Windows. Installs for the current user only; no administrator rights.
     -Quiet          no windows; fails instead of asking
     -AllowUnsigned  with -Quiet: agree to turn on Adobe's PlayerDebugMode when this copy has no signature
+    -Cep            CEP versions that get the setting: 9 to 12 by default; After Effects 2026 uses 12
     -Target, -RegistryRoot, -DataRoot  other places, used by the tests  #>
-param([switch]$Quiet, [switch]$AllowUnsigned, [string]$Target = (Join-Path $env:APPDATA 'Adobe\CEP\extensions'), [string]$RegistryRoot = 'HKCU:\Software', [string]$DataRoot = (Join-Path $env:APPDATA 'Motion Agent'))
+param([switch]$Quiet, [switch]$AllowUnsigned, [string]$Cep = '9,10,11,12', [string]$Target = (Join-Path $env:APPDATA 'Adobe\CEP\extensions'), [string]$RegistryRoot = 'HKCU:\Software', [string]$DataRoot = (Join-Path $env:APPDATA 'Motion Agent'))
 $ErrorActionPreference = 'Stop'
 $id = 'com.motionagent.panel'
 $payload = Join-Path $PSScriptRoot $id
@@ -43,7 +44,7 @@ try {
     $stateFile = Join-Path $DataRoot 'install.json'; $changed = @()
     if (Test-Path -LiteralPath $stateFile) { try { $changed = @((Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json).debugModeSet) } catch { $changed = @() } }
     if (-not $signed) {
-        foreach ($v in 9..12) {
+        foreach ($v in ($Cep -split ',' | ForEach-Object { [int]$_ })) {
             $key = "$RegistryRoot\Adobe\CSXS.$v"
             if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
             if ((Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).PlayerDebugMode -ne '1') { Set-ItemProperty -Path $key -Name PlayerDebugMode -Value '1' -Type String; $changed += $v }
