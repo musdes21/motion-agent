@@ -57,7 +57,7 @@
     while (i < lines.length) {
       m = /^(\s*)([-*•+]|\d+[.)])\s+(.*)$/.exec(lines[i]);
       if (m && m[1].length > indent + 1 && li) { i = list(lines, i, li); continue; }
-      if (m && m[1].length >= indent - 1 && /\d/.test(m[2]) === ordered) { li = box.appendChild(inline(m[3], el('li', { dir: 'auto' }))); i++; continue; }
+      if (m && m[1].length >= indent - 1 && /\d/.test(m[2]) === ordered) { li = box.appendChild(inline(m[3], el('li'))); i++; continue; }
       if (!m && li && lines[i].trim() && /^\s{2,}/.test(lines[i])) { li.appendChild(el('br')); inline(lines[i].trim(), li); i++; continue; }
       break;
     }

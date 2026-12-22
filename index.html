@@ -2,133 +2,35 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src blob:; connect-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Motion Agent</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <span class="brand-name">Motion Agent</span>
-    </div>
-    <div class="modes" role="tablist">
-      <button class="mode" data-mode="agent" role="tab" data-i18n="modeAgent">Agent</button>
-      <button class="mode" data-mode="chat" role="tab" data-i18n="modeChat">Chat</button>
-    </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="btn-undo" data-i18n-title="undoStep" title="Undo the last step" disabled>
-        <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-new" data-i18n-title="newChat" title="New chat">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
-      <button class="icon-btn" id="btn-settings" data-i18n-title="settings" title="Settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <div class="status" id="status"><span class="status-dot"></span><span id="status-text"></span></div>
-
-  <section class="settings" id="settings" hidden>
-    <label class="field">
-      <span data-i18n="language">Language</span>
-      <select id="set-lang">
-        <option value="ar">العربية</option>
-        <option value="en">English</option>
-      </select>
-    </label>
-    <label class="field">
-      <span data-i18n="engine">Engine</span>
-      <select id="set-engine">
-        <option value="claude">Claude Code</option>
-        <option value="codex">Codex</option>
-      </select>
-    </label>
-    <label class="field">
-      <span data-i18n="model">Model</span>
-      <select id="set-model">
-        <option value="" data-i18n="modelDefault">Default</option>
-        <option value="fable">Fable</option>
-        <option value="opus">Opus</option>
-        <option value="sonnet">Sonnet</option>
-        <option value="haiku">Haiku</option>
-      </select>
-    </label>
-    <label class="field">
-      <span data-i18n="claudePath">Claude path</span>
-      <input id="set-claude" type="text" spellcheck="false" data-i18n-ph="auto" placeholder="Auto">
-    </label>
-    <label class="field">
-      <span data-i18n="apiKey">Anthropic API key (optional)</span>
-      <input id="set-apikey" type="password" spellcheck="false" autocomplete="off" data-i18n-ph="apiKeyPh" placeholder="">
-    </label>
-    <label class="field">
-      <span data-i18n="codexPath">Codex path</span>
-      <input id="set-codex" type="text" spellcheck="false" data-i18n-ph="auto" placeholder="Auto">
-    </label>
-    <label class="field">
-      <span data-i18n="codexModel">Codex model</span>
-      <input id="set-codex-model" type="text" spellcheck="false" placeholder="gpt-5-codex">
-    </label>
-    <p class="hint" data-i18n="claudeHint"></p>
-    <label class="field">
-      <span data-i18n="ffmpegPath">ffmpeg path</span>
-      <input id="set-ffmpeg" type="text" spellcheck="false" data-i18n-ph="auto" placeholder="Auto">
-    </label>
-    <label class="field">
-      <span data-i18n="whisperPath">whisper.cpp path (voice)</span>
-      <input id="set-whisper" type="text" spellcheck="false" data-i18n-ph="auto" placeholder="Auto">
-    </label>
-    <label class="field">
-      <span data-i18n="whisperModel">Whisper model (.bin)</span>
-      <input id="set-whisper-model" type="text" spellcheck="false" placeholder="ggml-large-v3-turbo-q5_0.bin">
-    </label>
-    <label class="field">
-      <span data-i18n="voiceLang">Voice language</span>
-      <select id="set-voice-lang">
-        <option value="auto" data-i18n="auto">Auto</option>
-        <option value="ar">العربية</option>
-        <option value="en">English</option>
-      </select>
-    </label>
-    <div class="settings-actions">
-      <button class="btn" id="btn-reload-host" data-i18n="reloadTools">Reload tools</button>
-      <button class="btn primary" id="btn-close-settings" data-i18n="done">Done</button>
-    </div>
-  </section>
-
-  <main class="log" id="log" aria-live="polite">
-    <div class="empty" id="empty">
-      <div class="empty-logo" aria-hidden="true"></div>
-      <h1 data-i18n="emptyTitle">You ask. It builds.</h1>
-      <p data-i18n="emptyBody"></p>
-      <div class="chips" id="chips"></div>
-    </div>
-  </main>
-
-  <footer class="composer">
-    <div class="box" id="box">
-      <div class="attachments" id="attachments" hidden></div>
-      <textarea id="input" rows="1" data-i18n-ph="placeholder" placeholder="Describe what to build…"></textarea>
-      <div class="box-row">
-        <span class="mode-hint" id="mode-hint"></span>
-        <input type="file" id="file-pick" accept="image/*" multiple hidden>
-        <button class="mic" id="btn-attach" data-i18n-title="attach" title="Attach">
-          <svg viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5L10.5 18a2 2 0 0 1-3-3L15 7.5"/></svg>
-        </button>
-        <button class="mic" id="btn-mic" data-i18n-title="voice" title="Voice">
-          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-        </button>
-        <button class="send" id="btn-send" data-i18n-title="send" title="Send">
-          <svg class="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-          <svg class="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-        </button>
-      </div>
-    </div>
-  </footer>
-
+  <div class="splash" id="splash" aria-hidden="true"><svg viewBox="0 0 34 32"><path d="M5 26C5 14 8 6.5 11 6.5S15.5 13 16 19.5C16.5 13 18 6.5 21 6.5c2.2 0 4 4 5 10"/><path class="key" d="M26.4 20.6l3.5 3.5-3.5 3.5-3.5-3.5z"/></svg></div>
+  <div id="app" class="app"></div>
+  <div id="toasts" class="toasts"></div>
+  <script src="js/core/icons.js"></script>
+  <script src="js/core/strings.js"></script>
+  <script src="js/shared/motion.js"></script>
+  <script src="js/shared/library.js"></script>
+  <script src="js/core/env.js"></script>
+  <!-- demo:start (removed from the installed package) -->
+  <script src="js/demo.js"></script>
+  <script src="node/tools.js"></script>
+  <!-- demo:end -->
+  <script src="js/core/dom.js"></script>
+  <script src="js/core/markdown.js"></script>
+  <script src="js/core/agent.js"></script>
+  <script src="js/core/preview.js"></script>
+  <script src="js/ui/composer.js"></script>
+  <script src="js/ui/chat.js"></script>
+  <script src="js/ui/library.js"></script>
+  <script src="js/ui/tools.js"></script>
+  <script src="js/ui/history.js"></script>
+  <script src="js/ui/settings.js"></script>
+  <script src="js/ui/onboarding.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

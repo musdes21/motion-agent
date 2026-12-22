@@ -60,6 +60,7 @@
     }, 450);
   }
   document.addEventListener('mouseover', function (e) { var n = e.target.closest && e.target.closest('[data-tip]'); if (n && n !== tipFor) showTip(n); else if (!n) hideTip(); });
+  document.addEventListener('mousedown', function (e) { var n = e.target.closest && e.target.closest('[data-tip]'); hideTip(); tipFor = n; });
   document.addEventListener('focusin', function (e) { if (document.body.classList.contains('kbd') && e.target.hasAttribute('data-tip')) showTip(e.target); });
   ['mousedown', 'focusout', 'keydown', 'wheel'].forEach(function (ev) { document.addEventListener(ev, hideTip, { passive: true }); });
   document.documentElement.addEventListener('mouseleave', hideTip);
@@ -196,7 +197,7 @@
   /** A slider with an exact number box. */
   App.range = function (label, o, on) {
     var r = el('input.range', { type: 'range', min: o.min, max: o.max, step: o.step || 1, value: o.value, 'aria-label': label });
-    var n = el('input.input.num', { type: 'number', min: o.min, max: o.max, step: o.step || 1, value: o.value, 'aria-label': label, dir: 'ltr' });
+    var n = el('input.input.num', { type: 'number', min: o.min, max: o.max, step: o.step || 1, value: o.value, 'aria-label': label, dir: 'ltr', lang: 'en' });
     function paint() { r.style.setProperty('--p', (100 * (r.value - o.min) / (o.max - o.min)) + '%'); }
     r.addEventListener('input', function () { n.value = r.value; paint(); on(+r.value); });
     n.addEventListener('change', function () { var v = Math.min(o.max, Math.max(o.min, isFinite(n.valueAsNumber) ? n.valueAsNumber : o.value)); n.value = v; r.value = v; paint(); on(v); });

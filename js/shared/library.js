@@ -66,7 +66,7 @@
     desc: { en: 'Words glide in along the reading direction, right to left, with letters joined.', ar: 'تنساب الكلمات مع اتجاه القراءة من اليمين إلى اليسار وحروفها متصلة.' },
     params: [DUR(0.8), STAG(0.1), AMT()],
     build: (p) => ({ kind: 'text', at: 'in', by: 'words', duration: p.duration, stagger: p.stagger, ease: E.out, from: { opacity: 0, position: [0.12 * p.amount / 100, 0] } }) });
-  add({ id: 'ar-ink-reveal', cat: ['arabic'], needs: 'any', sample: 'arabic', name: { en: 'Calligraphy Reveal', ar: 'كشف الخط' },
+  add({ id: 'ar-ink-reveal', poster: 0.62, cat: ['arabic'], needs: 'any', sample: 'arabic', name: { en: 'Calligraphy Reveal', ar: 'كشف الخط' },
     desc: { en: 'Unveils the line from right to left, like a pen crossing the page.', ar: 'يكشف السطر من اليمين إلى اليسار كأن القلم يعبر الصفحة.' },
     params: [DUR(1.2)],
     build: (p) => ({ kind: 'layer', at: 'in', wipeFrom: 'right', tracks: [tr('wipe', k(0, 0), k(p.duration, 100, E.inOut))] }) });
@@ -92,7 +92,7 @@
     build: (p) => ({ kind: 'layer', at: 'in', tracks: [tr('scale', k(0, [100 + 25 * p.amount / 100, 100 + 25 * p.amount / 100]), k(p.duration, [100, 100], E.out)), tr('blur', k(0, 45 * p.amount / 100), k(r3(p.duration * 0.8), 0, E.outSoft)), tr('opacity', k(0, 0), k(r3(p.duration * 0.6), 100, E.sine))] }) });
 
   // ---------------------------------------------------------------- transitions
-  add({ id: 'panel-sweep', cat: ['transitions'], needs: 'none', sample: 'scene', name: { en: 'Panel Sweep', ar: 'اكتساح الألواح' },
+  add({ id: 'panel-sweep', poster: 0.22, cat: ['transitions'], needs: 'none', sample: 'scene', name: { en: 'Panel Sweep', ar: 'اكتساح الألواح' },
     desc: { en: 'Two color panels sweep across the frame. Cut your shots at the midpoint.', ar: 'لوحان ملونان يكتسحان الإطار. اقطع اللقطتين عند المنتصف.' },
     params: [DUR(1), SIDE, ACCENT, color('second', 'Second color', 'اللون الثاني', '#29292E')],
     build: (p) => { const s = p.side === 'right' ? 1 : -1, d = p.duration, W = 1.3;
@@ -102,7 +102,7 @@
     desc: { en: 'The incoming shot lands from a fast blurred zoom.', ar: 'تصل اللقطة الجديدة من تكبير سريع ضبابي.' },
     params: [DUR(0.6), AMT()],
     build: (p) => ({ kind: 'layer', at: 'in', tracks: [tr('scale', k(0, [100 + 80 * p.amount / 100, 100 + 80 * p.amount / 100]), k(p.duration, [100, 100], E.out)), tr('blur', k(0, 40 * p.amount / 100), k(r3(p.duration * 0.7), 0, E.outSoft)), tr('opacity', k(0, 0), k(r3(p.duration * 0.25), 100))] }) });
-  add({ id: 'iris-cover', cat: ['transitions'], needs: 'none', sample: 'scene', name: { en: 'Iris Cover', ar: 'غطاء دائري' },
+  add({ id: 'iris-cover', poster: 0.2, cat: ['transitions'], needs: 'none', sample: 'scene', name: { en: 'Iris Cover', ar: 'غطاء دائري' },
     desc: { en: 'A circle grows to fill the frame, then fades to show the next shot.', ar: 'تكبر دائرة حتى تملأ الإطار ثم تتلاشى لتظهر اللقطة التالية.' },
     params: [DUR(1), ACCENT],
     build: (p) => ({ kind: 'scene', duration: p.duration, elements: [{ type: 'ellipse', name: 'Iris', x: 0.5, y: 0.5, w: 1.05, h: 1.05, cover: true, fill: p.accent, tracks: [tr('scale', k(0, [0, 0]), k(r3(p.duration * 0.55), [100, 100], E.inOut)), tr('opacity', k(r3(p.duration * 0.6), 100), k(p.duration, 0, E.outSoft))] }] }) });
