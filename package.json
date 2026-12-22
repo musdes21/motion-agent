@@ -8,5 +8,5 @@
     "test:ui": "node test/ui/run.js",
     "build": "node scripts/build.js"
   },
-  "devDependencies": { "acorn": "8.14.0", "electron": "6.1.12" }
+  "devDependencies": { "acorn": "8.14.0" }
 }
