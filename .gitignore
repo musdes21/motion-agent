@@ -1,0 +1,28 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.debug
+.claude/
+.codex/
+*.pem
+*.key
+
+# Dependencies and machine-local files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+
+# After Effects projects, renders, models and packaged builds
+*.aep
+*.aepx
+*.mp4
+*.mov
+*.wav
+*.webm
+*.zxp
+*.zip
+ggml-*.bin
+renders/
