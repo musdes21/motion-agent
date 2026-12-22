@@ -7,8 +7,9 @@
    height, circles its diagonal). Element x/y are fractions of the comp width/height; scale and opacity are percent of the layer's own value; blur is pixels at 1080p.
    A key is { t: seconds, v: value, e: [x1,y1,x2,y2] } where e eases INTO the key; missing = linear; 'hold' = step. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.MotionCore = factory();
+  // CEP pages have `module` too, so the page is recognised by its document.
+  if (typeof document !== 'undefined') root.MotionCore = factory();
+  else module.exports = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 

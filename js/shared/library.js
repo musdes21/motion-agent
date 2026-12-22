@@ -1,7 +1,8 @@
 /* Motion Agent: the built-in motions. Each one is original, runs locally, and resolves to a job (see motion.js). */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./motion.js'));
-  else root.MotionLibrary = factory(root.MotionCore);
+  // CEP pages have `module` too, so the page is recognised by its document.
+  if (typeof document !== 'undefined') root.MotionLibrary = factory(root.MotionCore);
+  else module.exports = factory(require('./motion.js'));
 })(typeof self !== 'undefined' ? self : this, function (M) {
   'use strict';
   const E = M.EASE;

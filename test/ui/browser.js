@@ -32,6 +32,7 @@ async function launch() {
   };
   const send = (method, params) => new Promise((ok, no) => { wait.set(++id, { ok, no }); ws.send(JSON.stringify({ id, method, params: params || {} })); });
   await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.module={exports:{}};window.exports=window.module.exports;' });   // as in a CEP page
   const page = {
     errors, send, sleep,
     size: (width, height, scale) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale || 1, mobile: false }),

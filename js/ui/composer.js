@@ -81,6 +81,9 @@
   };
   // An empty box takes the panel's direction, so the placeholder reads correctly.
   function grow() { input.dir = input.value ? 'auto' : document.documentElement.dir; input.style.height = 'auto'; input.style.height = Math.min(Math.max(120, window.innerHeight * 0.3), input.scrollHeight) + 'px'; }
+  // The panel can start with no width at all, and it changes with the workspace.
+  var width = 0;
+  window.addEventListener('resize', function () { if (input && window.innerWidth !== width) { width = window.innerWidth; grow(); } });
   function insert(s) { var a = input.selectionStart, b = input.selectionEnd, v = input.value; if (a && !/\s$/.test(v.slice(0, a)) && s === '@') s = ' @'; input.value = v.slice(0, a) + s + v.slice(b); input.focus(); input.setSelectionRange(a + s.length, a + s.length); grow(); paintSend(); localStorage.setItem('ma.draft', input.value); }
   App.composerSet = function (text) { App.go('assistant'); input.value = text; localStorage.setItem('ma.draft', text); grow(); paintSend(); input.focus(); input.setSelectionRange(text.length, text.length); };
   function paintSend() {

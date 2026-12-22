@@ -270,4 +270,5 @@ button.shot { display: block; width: 100%; } .step-wrap .shot { width: calc(100%
   .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
 }
 @media (max-height: 480px) { .hello img { display: none; } .hello { padding-top: 0; } }
+@media (max-height: 340px) { .top { height: 34px; } .nav button { padding: 3px 0; } .composer { padding-top: 0; padding-bottom: 6px; } .composer textarea { min-height: 28px; } .log { padding-top: 6px; } .welcome > * + * { margin-top: var(--s3); } .hello p { display: none; } .nav { overflow-y: auto; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }
