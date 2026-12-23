@@ -12,7 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 - Before and after comparison with zoom.
 - Motion library: 39 motions, previews, settings, favourites, recents, presets, import and export.
 - Quick tools that work without an AI engine.
-- Studio tools for the panel and the assistant: cursor, proximity, match cut, camera path, grid/ring/sphere, live rectangle, glass, gradient, patterns, selection box and points, construction lines, scene review. Not yet tried in After Effects.
+- Studio tools for the panel and the assistant: cursor, proximity, match cut, camera path, grid/ring/sphere, live rectangle, glass, gradient, patterns, selection box and points, construction lines, scene review.
 - Suggestions for the current selection, `@` mentions of layers and compositions, attachments, favourite prompts.
 - Conversations saved on this computer: search, rename, pin, delete.
 - First-run setup, connection check, copyable diagnostics without personal data.

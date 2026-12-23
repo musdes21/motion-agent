@@ -81,9 +81,10 @@
     liveRect(l, group(l, 'Pane', { rect: [100, 100], fill: '#FFFFFF' }));
     l.adjustmentLayer = true;
     var b = X.addFx(l, 'ADBE Bulge', 'MA Lens').index;
-    setExpr(l, X.fxParam(l, b, 1), 'effect("MA Width")(1)*0.62;');
-    setExpr(l, X.fxParam(l, b, 2), 'effect("MA Height")(1)*0.62;');
-    X.fxParam(l, b, 3).setValue([0, 0]);
+    // After Effects reads effect points and sizes on shape and text layers in composition space, not layer space.
+    setExpr(l, X.fxParam(l, b, 1), 'effect("MA Width")(1)*0.62*length(toComp([1,0]),toComp([0,0]));');
+    setExpr(l, X.fxParam(l, b, 2), 'effect("MA Height")(1)*0.62*length(toComp([0,1]),toComp([0,0]));');
+    setExpr(l, X.fxParam(l, b, 3), 'var p=toComp([0,0]);[p[0],p[1]];');
     setExpr(l, X.fxParam(l, b, 4), 'effect("MA Refraction")(1)/100;');
     var g = X.addFx(l, 'ADBE Gaussian Blur 2', 'MA Frost Blur').index;
     setExpr(l, X.fxParam(l, g, 1), 'Math.max(0,effect("MA Frost")(1));');
@@ -110,8 +111,8 @@
       setting(l, 'MA Gradient Angle', num(a, 'angle', 0, -360, 360)); setting(l, 'MA Gradient Speed', num(a, 'speed', 0, 0, 5));
       var g = X.addFx(l, 'ADBE Ramp', 'MA Gradient').index, head = 'var r=sourceRectAtTime(time,false),a=degreesToRadians(effect("MA Gradient Angle")(1)),v=effect("MA Gradient Speed")(1);\nvar x=Math.cos(a),y=Math.sin(a),h=(Math.abs(x)*r.width+Math.abs(y)*r.height)/2,m=v>0?Math.sin(time*v*2*Math.PI)*0.6*h:0;\nvar cx=r.left+r.width/2,cy=r.top+r.height/2;\n';
       X.fxParam(l, g, 2).setValue(X.color(cs[0], true)); X.fxParam(l, g, 4).setValue(X.color(cs[1], true));
-      setExpr(l, X.fxParam(l, g, 1), head + '[cx+x*(m-h),cy+y*(m-h)];');
-      setExpr(l, X.fxParam(l, g, 3), head + '[cx+x*(m+h),cy+y*(m+h)];');
+      setExpr(l, X.fxParam(l, g, 1), head + 'var p=toComp([cx+x*(m-h),cy+y*(m-h)]);[p[0],p[1]];');
+      setExpr(l, X.fxParam(l, g, 3), head + 'var p=toComp([cx+x*(m+h),cy+y*(m+h)]);[p[0],p[1]];');
     }
     return out(c, null, { layers: list.length });
   };
@@ -198,6 +199,7 @@
       if (props[j] === 'blur') {
         if (fxByName(l, 'MA Near Blur')) fxByName(l, 'MA Near Blur').remove();
         var g = X.addFx(l, 'ADBE Gaussian Blur 2', 'MA Near Blur').index;
+        X.fxParam(l, g, 'ADBE Gaussian Blur 2-0003').setValue(0);   // repeated edges would hide the blur on a plain shape
         setExpr(l, X.fxParam(l, g, 1), head + 'Math.max(0,(1-k)*' + X.round(unit(c) * 0.02, 1) + ');');
         continue;
       }
@@ -304,7 +306,6 @@
   T.qt_grid = function (a) {
     var c = comp(a), list = visible(c, a, 2), i, w = 0, h = 0, n = list.length, lay = { grid: 0, ring: 1, sphere: 2 }[a.layout || 'grid'];
     if (lay === undefined) fail('layout must be grid, ring or sphere.');
-    list.sort(function (p, q) { return p.index - q.index; });
     for (i = 0; i < n; i++) {
       if (list[i].parent) fail('"' + list[i].name + '" has a parent. Unparent it first.');
       if (tg(list[i], 'ADBE Position').dimensionsSeparated) fail('"' + list[i].name + '" has separate position dimensions. Combine them first.');
@@ -406,7 +407,7 @@
     if (kind === 'edges') { var xs = [L, cx, R], ys = [Tp, cy, B]; for (i = 0; i < 3; i++) { ps.push(line(xs[i], 0, xs[i], c.height)); ps.push(line(0, ys[i], c.width, ys[i])); } }
     else if (kind === 'margin') { var m = num(a, 'margin', Math.min(w, h) * 0.25, 0, 10000); ps = [poly([[L, Tp], [R, Tp], [R, B], [L, B]]), poly([[L - m, Tp - m], [R + m, Tp - m], [R + m, B + m], [L - m, B + m]]), line(L - m, Tp - m, L, Tp), line(R + m, Tp - m, R, Tp), line(R + m, B + m, R, B), line(L - m, B + m, L, B)]; }
     else { var rs = [Math.min(w, h) / 2, Math.max(w, h) / 2, Math.sqrt(w * w + h * h) / 2], K = 0.5523; for (i = 0; i < 3; i++) { var q = rs[i], t = q * K; ps.push(X.makeShape({ vertices: [[cx, cy - q], [cx + q, cy], [cx, cy + q], [cx - q, cy]], inTangents: [[-t, 0], [0, -t], [t, 0], [0, t]], outTangents: [[t, 0], [0, t], [-t, 0], [0, -t]], closed: true })); } }
-    g = group(o, 'Lines', { paths: ps, trim: !!a.animate, stroke: col, width: Math.max(1, u / 720), strokeOpacity: 80 });
+    g = group(o, 'Lines', { paths: ps, trim: !!a.animate, stroke: col, width: Math.max(1, u / 480), strokeOpacity: 90 });
     if (a.animate) X.writeKeys(g.prop('trim', 'ADBE Vector Trim End'), [{ t: c.time, v: 0 }, { t: Math.min(c.duration, c.time + 1), v: 100, e: MOVE }]);
     return out(c, o, { lines: ps.length });
   };
@@ -426,7 +427,12 @@
     tg(l, 'ADBE Opacity').setValue(num(a, 'opacity', 12, 0, 100));
     X.slider(l, 'MA Drift', num(a, 'speed', 0, -2000, 2000));
     setExpr(l, tg(l, 'ADBE Position'), 'var d=(time*effect("MA Drift")(1))%' + X.round(diag ? step * Math.SQRT2 : step, 3) + ';value.length>2?[value[0],value[1]+d,value[2]]:[value[0],value[1]+d];');
-    if (c.numLayers > 2) l.moveBefore(c.layer(c.numLayers)); else if (c.numLayers > 1 && !(c.layer(2) instanceof TextLayer)) l.moveBefore(c.layer(2)); else if (c.numLayers > 1) l.moveToEnd();
+    // Lowest place that is still visible: above a full-frame background, otherwise at the very bottom.
+    if (c.numLayers > 1) {
+      var low = c.layer(c.numLayers), full = false;
+      try { var lb = X.compBox(low, c.time); full = !(low instanceof TextLayer) && lb.left <= 1 && lb.top <= 1 && lb.right >= c.width - 1 && lb.bottom >= c.height - 1; } catch (e) {}
+      if (full) l.moveBefore(low); else l.moveToEnd();
+    }
     return out(c, l, { pattern: p, sliders: ['MA Drift'] });
   };
 

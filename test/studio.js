@@ -14,7 +14,7 @@ const fx = (l, n) => { const g = l.property('ADBE Effect Parade'); for (let i = 
 function evaluate(ae, layer, expr, value, time) {
   const wrap = (l) => ({ effect: (n) => () => { const f = fx(l, n); return f.numKeys ? f.keyValue(f.numKeys) : f.value; }, transform: { position: [...l.property(T).property(POS).value].slice(0, 2), anchorPoint: [0, 0] }, toComp: () => [...l.property(T).property(POS).value].slice(0, 2) });
   const me = wrap(layer), ease = (t, a, b, v1, v2) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))), s = k * k * (3 - 2 * k); return v1 + (v2 - v1) * s; };
-  const box = { thisComp: { layer: (n) => wrap(ae.comp().layer(n)) }, value, time: time || 0, transform: me.transform, hasParent: false, effect: me.effect, ease, degreesToRadians: (d) => d * Math.PI / 180, sourceRectAtTime: () => ({ left: -50, top: -20, width: 100, height: 40 }) };
+  const box = { toComp: (p) => p, thisComp: { layer: (n) => wrap(ae.comp().layer(n)) }, value, time: time || 0, transform: me.transform, hasParent: false, effect: me.effect, ease, degreesToRadians: (d) => d * Math.PI / 180, sourceRectAtTime: () => ({ left: -50, top: -20, width: 100, height: 40 }) };
   return require('vm').runInNewContext(expr, box);
 }
 const near = (a, b, m) => assert.ok(Math.abs(a - b) < 0.01, (m || '') + ' expected ' + b + ', got ' + a);
@@ -51,7 +51,7 @@ test('grid, ring and sphere: every layer gets its own place, centred', () => {
 test('rectangle, glass, gradient, texture, box and guides build without errors', () => {
   const ae = scene(); assert.strictEqual(ok(ae, 'qt_rect', { width: 300 }).created, 'Rectangle'); const g = ok(ae, 'qt_glass', { width: 300, height: 200 }); assert.ok(ae.comp().layer(g.created).adjustmentLayer); assert.strictEqual(ae.comp().layer(g.rim).parent.name, g.created); assert.ok(ae.comp().layer(g.rim).index < ae.comp().layer(g.created).index);
   ok(ae, 'qt_gradient', { layers: ['Rectangle'], angle: 0 }); const e = ae.comp().layer('Rectangle').property('ADBE Effect Parade').property('MA Gradient'); assert.deepStrictEqual([1, 3].map((i) => [...evaluate(ae, ae.comp().layer('Rectangle'), e.property(i).expression, [0, 0])]), [[-50, 0], [50, 0]]); no(ae, 'qt_gradient', { layers: ['L1'] }, /not a text or shape/);
-  for (const p of ['grid', 'dots', 'lines', 'diagonal', 'cross', 'checker']) { const r = ok(ae, 'qt_texture', { pattern: p, layers: [] }); assert.ok(ae.comp().layer(r.created).index >= ae.comp().numLayers - 1 - 6); } no(ae, 'qt_texture', { pattern: 'dots', size: 4 }, /too fine/);
+  for (const p of ['grid', 'dots', 'lines', 'diagonal', 'cross', 'checker']) { const r = ok(ae, 'qt_texture', { pattern: p, layers: [] }); assert.strictEqual(ae.comp().layer(r.created).index, ae.comp().numLayers, 'below everything when there is no background'); } no(ae, 'qt_texture', { pattern: 'dots', size: 4 }, /too fine/);
   ok(ae, 'qt_pins', { layers: ['L1'], animate: true }); no(ae, 'qt_pins', { layers: ['L1'], style: 'points' }, /not a shape layer/); for (const k of ['edges', 'margin', 'circles']) ok(ae, 'qt_guides', { layers: ['L1', 'L2'], kind: k, animate: true });
 });
 test('review: finds the mistakes, stays quiet on clean work, changes nothing', () => {

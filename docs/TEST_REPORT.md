@@ -11,6 +11,7 @@
 | Panel in real After Effects, stand-in engines | `node test/live/panel.js` | All |
 | Library in real After Effects: applied motion compared with the preview | `node test/live/motions.js` | 39 motions, 279 values |
 | Quick tools in real After Effects | `node test/live/quick.js` | 22 of 22 |
+| Studio tools in real After Effects, 23 December 2026. Rendered frames were also checked by eye | `node test/live/studio.js <folder>` | 40 of 40 |
 | The built package opens in After Effects 2026 | By hand | Opened, no errors in the log |
 
 **What they cover:** streaming, modes, scope, approvals, plan editing, stop, retry, whole-request undo, refusal after a manual edit, signed-out card, Codex and Claude paths, chat storage, both languages, six panel widths in five views, contrast in both themes, keyboard, lost connection, 1,500 messages, beats from a generated click track, key encryption, log redaction, licence states, signed updates, install, upgrade, uninstall, refusal of foreign folders, identical bytes from two builds.
@@ -28,7 +29,6 @@ Screenshots of the interface were also checked by eye. Those in `marketing/scree
 
 | What | Why |
 |---|---|
-| Studio tools in real After Effects, above all the look of glass, gradients and the sphere (`node test/live/studio.js`) | After Effects was open on the owner's unsaved project. Their structure, timing and expression maths are tested with the stand-in |
 | After Effects 2020 to 2025 | Not available: only 2026 is installed on the test computer |
 | macOS, including Keychain and `.pkg` | No Mac |
 | Real requests to Claude and Codex in the new version | They use paid credit; the owner has not approved it |
